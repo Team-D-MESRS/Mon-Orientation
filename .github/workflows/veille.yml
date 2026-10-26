@@ -1,0 +1,30 @@
+# Un service Render gratuit s'endort après un quart d'heure sans trafic : le premier visiteur suivant
+# attend le réchauffement (mesuré ici : une requête sans réponse, puis 5,8 s à la seconde). Ce réveil
+# coûte cher en démonstration, et il réveille aussi la base Neon derrière. /api/health fait un
+# SELECT 1, donc un seul appel tient les deux chauds.
+#
+# Le minuteur GitHub est déclenché au plus souvent toutes les 5 minutes et peut glisser de quelques
+# minutes ; il se désactive tout seul après 60 jours sans poussée sur le dépôt — inoffensif, le
+# service n'a plus besoin d'être chaud une fois l'exercice terminé.
+name: veille-render
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Sonde /api/health
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
+            https://mon-orientation-api.onrender.com/api/health || echo 000)
+          echo "health: HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::warning::/api/health a répondu $code — service endormi ou en cours de redéploiement"
+          fi
