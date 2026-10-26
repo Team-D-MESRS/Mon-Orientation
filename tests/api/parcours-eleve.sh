@@ -83,10 +83,10 @@ SQL
 TA=$(jeton TEST-LOT5-A 2011-06-01)
 check "avant remplissage : rien" 200 $(req GET /apprenant/TEST-LOT5-A/decouverte "$TA"); check "  corps vide (rien à lire)" true "$([ -s "$BODY" ] && echo false || echo true)"
 
-echo "── Verrou backend (défense en profondeur, décision du 18/09) : vœux refusés sans découverte"
-# Pas de verrou sur les recommandations/calcul : le moteur dégrade volontairement sans découverte
-# (critère intérêt neutre) plutôt que de refuser — comportement déjà testé plus bas (4e, lot 4).
-check "vœux refusés → 403" 403 $(req POST /apprenant/TEST-LOT5-A/preferences "$TA" '{}')
+echo "── Saisie des vœux sans découverte : aucun verrou serveur (retiré le 19/09)"
+# Le moteur dégrade volontairement sans découverte (critère intérêt neutre) plutôt que de refuser.
+# Ce qui reste garanti ici : le contrat du corps s'applique, un objet vide est refusé.
+check "vœux sans corps → 400 (pas de verrou 403 sur la découverte)" 400 $(req POST /apprenant/TEST-LOT5-A/preferences "$TA" '{}')
 
 echo "── Validation du test RIASEC"
 check "réponse hors énumération (apresCollege) → 400" 400 $(req POST /apprenant/TEST-LOT5-A/decouverte "$TA" "{\"reponses\":{\"riasec\":$(riasec_json ''),\"metierEnvisage\":null,\"apresCollege\":\"BOF\",\"styleTravail\":\"MIXTE\",\"statut\":\"INDECIS\",\"dureeEtudes\":\"PEU_IMPORTE\",\"priorites\":[],\"internat\":\"INDECIS\",\"mobiliteDepartement\":\"INDECIS\"}}")
@@ -162,8 +162,10 @@ TA=$(js 'return j.accessToken')
 check "Adama → pistes (4e)" 201 $(req POST /orientation/DEMO-4E-0001/calcul "$TA")
 check "  aucune piste « vœu » en 4e" true "$(js 'return j.every(r=>!r.criteres.some(c=>c.critere==="preference"))')"
 check "  critère intérêt en invitation, sans points (pas de questionnaire rempli)" true "$(js 'return j.every(r=>r.criteres.find(c=>c.critere==="interet").points===0)')"
-# 403 (pas 400) : le verrou découverte s'applique avant la validation du palier — Adama n'a ni l'un ni l'autre.
-check "Adama → vœux en 4e → 403 (verrou découverte, avant même la validation du palier)" 403 $(req POST /apprenant/DEMO-4E-0001/preferences "$TA" "{\"filiereId1\":\"$F3\"}")
+# 400 : ce qui bloque un élève de 4e, c'est la règle de palier (« la saisie des vœux se fait en 3e et
+# en Terminale »), pas un verrou découverte — le `DecouverteCompleteeGuard` est retiré le 19/09 avec le
+# mur d'entrée, et le moteur dégrade volontairement sans questionnaire (ligne de contrôle ci-dessus).
+check "Adama → vœux en 4e → 400 (règle de palier)" 400 $(req POST /apprenant/DEMO-4E-0001/preferences "$TA" "{\"filiereId1\":\"$F3\"}")
 
 echo "── DGES"
 check "DGES → dossier individuel → 403" 403 $(req GET /apprenant/DEMO-3E-0001 "$TD")
