@@ -6,6 +6,17 @@
 
 ## État actuel
 
+### Mise à jour du 26/10/2026 — les tests d’API reviennent au vert, deux dettes soldées
+
+- **Demande** : reprendre les tâches laissées ouvertes (dérive de schéma local, deux assertions de tests en attente de décision) et vérifier la pile complète.
+- **Fait (harnais)** : `tests/lib.sh` passait le corps JSON en argument de `curl.exe`, qui le transcodait en page de codes Windows — un `é` partait en un octet `0xE8` au lieu des deux octets UTF-8 `0xC3 0xA8`. L’API lisait donc un caractère de remplacement, et le filet de protection du conseiller ne reconnaissait plus « harcèle » : un signal de détresse partait vers Guido (503 faute de configuration locale) au lieu de la réponse locale. Le corps est désormais écrit dans un fichier et remis par `--data-binary`. Second piège du même fichier : le chemin `mktemp()` transmis à Node était un chemin Git Bash (`/tmp/…` résolu par Node en `C:\tmp\…`), `js()` avalait l’erreur et renvoyait une chaîne vide — d’où jetons vides et 401 en cascade. Les deux sont corrigés.
+- **Fait (`securite.sh`)** : identifiants nonceés par exécution, et sondes de rôle passées par des comptes ADMIN/DGES créés en base avec le hash du seed. Auparavant, la limite de 5 tentatives par (IP, identifiant) et par minute faisait échouer la suite dès qu’on la relançait dans la minute. Une assertion était aussi fausse : `@Roles('DGES')` couvre tout le contrôleur `stats`, l’ADMIN est bien en 403.
+- **Fait (schéma local)** : `_prisma_migrations` portait une ligne orpheline (`20261001120000_videos_filieres`, dossier disparu du dépôt) et une ligne double jamais terminée de `20261001153829`. Histoire nettoyée, puis `20261009023000_admin_cms_analytics` appliquée. C’est ce qui expliquait le **500 de `/api/stats/national` en local** : la requête lit `etablissements.actif`, colonne ajoutée par cette migration.
+- **Vérifié** (API locale sur Postgres Docker, `prisma migrate status` à jour) : `parcours-eleve.sh` 68/68, `catalogue.sh` 78/78, `securite.sh` 42/42, `conseiller.sh` 16/16 — soit 204 assertions, contre 43 exploitables avant (les trois dernières suites ne pouvaient pas fonctionner sur Windows).
+- **Décision prise** (laissée ouverte par l’entrée du 19/09) : les vœux n’ont plus de verrou serveur « découverte » ; la règle qui s’applique est la règle de palier (400). Tests alignés en conséquence, aucun garde réintroduite.
+- **Point restant, non corrigé** : `frontend/src/app/stats/layout.tsx` ouvre `/stats` à `ADMIN` alors que l’API le réserve à `DGES` — un administrateur qui ouvre l’écran obtient des données refusées. Soit ouvrir l’API à `ADMIN`, soit retirer `ADMIN` du front ; à trancher avec la DGES.
+- **Base distante** : inchangée ce jour-là — `20261009023000` était déjà appliquée sur Neon, aucune migration en attente.
+
 ### Mise à jour du 18/10/2026 — administration éditoriale et observatoire DGES
 
 - **Demande** : sortir le profil Établissement du périmètre ; permettre à l’ADMIN de gérer les éléments éditoriaux et le catalogue sans modifier le code ; fournir à la DGES un observatoire approfondi de données agrégées.
