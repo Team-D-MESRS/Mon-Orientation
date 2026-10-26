@@ -517,7 +517,7 @@ Attention au schéma du blueprint : une même variable ne peut pas porter `value
 | `NODE_ENV` | `preview` | **pas** `production` : voir avertissements |
 | `EDUCMASTER_MODE` | `fictif` | annuaire local, l'API EducMaster n'étant pas encore ouverte |
 | `GUIDO_API_URL`, `GUIDO_API_KEY` | ceux du service Guido | conseiller pédagogique |
-| `GUIDO_ALLOW_INSECURE_HTTP` | `true` | requis pour l'endpoint HTTP fourni, accepté seulement hors production |
+| `GUIDO_ALLOW_INSECURE_HTTP` | ne rien mettre | dérogation de développement local uniquement ; hors `http://localhost`, le service refuse un `GUIDO_API_URL` non chiffré et rend 503 |
 | `MINIO_*` | laissés vides | l'upload Admin répond 503, le reste de l'API fonctionne |
 
 ### 5. Vérifier après déploiement
@@ -533,7 +533,7 @@ Enfin, tester une connexion côté frontend avec un compte du seed de démonstra
 
 - **Ce n'est pas une mise en production.** `EDUCMASTER_MODE=fictif` est refusé dès que `NODE_ENV=production` ([educmaster.service.ts:38](file:///C:/Users/Lenovo/Team_D_MESRS_repo/Mon-Orientation/backend/src/educmaster/educmaster.service.ts#L38)), et avec `EDUCMASTER_MODE=api` la connexion élève renvoie 503 ([educmaster.service.ts:51](file:///C:/Users/Lenovo/Team_D_MESRS_repo/Mon-Orientation/backend/src/educmaster/educmaster.service.ts#L51)). Aucun accès élève n'est donc possible tant que l'API EducMaster n'est pas branchée ; les comptes internes (Admin, DGES) passent par `/api/auth/personnel` et fonctionnent dans les deux modes.
 - **Swagger est exposé** dès que `NODE_ENV` est différent de `production` ([main.ts:56](file:///C:/Users/Lenovo/Team_D_MESRS_repo/Mon-Orientation/backend/src/main.ts#L56)) : la documentation de l'API est publique sur `/api/docs`. `ENABLE_SWAGGER` ne peut que l'ajouter, pas le retirer hors production.
-- **Guido transite en HTTP clair** vers `13.140.158.110:8010` : ne pas y envoyer de conversations d'élèves tant que l'HTTPS n'est pas en place, et supprimer `GUIDO_ALLOW_INSECURE_HTTP` du service si l'URL devient publique.
+- **Guido n'est pas branché sur Render, et ne doit pas l'être en HTTP clair.** L'endpoint fourni (`13.140.158.110:8010`) ne sert que du HTTP : depuis le retrait de `GUIDO_ALLOW_INSECURE_HTTP` de `render.yaml`, y pointer l'API renvoie 503 au lieu de faire partir les conversations des élèves en clair. Le brancher suppose un endpoint en HTTPS, ou une dérogation explicitement décidée et assumée.
 - **Médias.** Si vous reprenez Supabase Storage en lieu et place de MinIO, l'URL fabriquée est `<MINIO_PUBLIC_URL>/<bucket>/<clé>` ([media.service.ts:35](file:///C:/Users/Lenovo/Team_D_MESRS_repo/Mon-Orientation/backend/src/media/media.service.ts#L35)), d'où `MINIO_ENDPOINT=<ref>.storage.supabase.co`, `MINIO_PORT=443`, `MINIO_USE_SSL=true`, `MINIO_PUBLIC_URL=https://<ref>.storage.supabase.co/storage/v1/object/public`, et un bucket dont seule la préfixe `uploads/filieres/` est en lecture anonyme.
 - **Secrets.** `backend/.env` reste hors Git (déjà ignoré) et hors de l'image (`backend/.dockerignore` l'exclut) ; les valeurs vont uniquement dans Secrets Koyeb.
 - Les migrations ajoutées ensuite sont rejouées automatiquement au démarrage (`CMD` du Dockerfile), aucun déploiement manuel de la base n'est nécessaire après le premier seed.

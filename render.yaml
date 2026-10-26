@@ -32,6 +32,8 @@ services:
         value: "true"
       # Guido (conseiller) et EducMaster restent non configurés : l'API répond 503 sur ces
       # routes, ce qui est le comportement voulu en démo. Ajouter les variables dans le
-      # tableau de bord Render le jour où un vrai endpoint est disponible.
-      - key: GUIDO_ALLOW_INSECURE_HTTP
-        value: "true"
+      # tableau de bord Render le jour où un vrai endpoint est disponible — et alors uniquement
+      # en https://. La dérogation GUIDO_ALLOW_INSECURE_HTTP était déclarée ici alors qu'aucune
+      # URL n'était branchée : elle ne servait à rien et attendait que quelqu'un colle une URL
+      # HTTP, ce qui ferait partir les conversations des élèves en clair. Elle reste disponible
+      # dans backend/.env pour un besoin de développement local.
