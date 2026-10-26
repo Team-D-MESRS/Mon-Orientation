@@ -13,6 +13,7 @@ Scripts de vérification contre l'application **lancée en local** (`./start.sh`
 
 ```bash
 bash tests/api/securite.sh          # droits d'accès, identification EducMaster, jetons, limitation des tentatives
+bash tests/api/admin.sh             # console ADMIN : droits, cycle brouillon → publication, historique, validation des liens de source
 bash tests/api/parcours-eleve.sh    # bilan des notes, moteur d'orientation, vœux
 node tests/e2e/connexion.mjs        # identification, accès des personnels, session, pages protégées, déconnexion
 node tests/e2e/parcours-eleve.mjs   # parcours complet élève / parent / Terminale, captures ordinateur et mobile
@@ -31,7 +32,11 @@ Lancer `reinitialiser-demo.sh` avant `parcours-eleve.mjs` : ce test saisit les v
 
 Les captures d'écran sont écrites dans `tests/e2e/captures/` (non versionné). Variables utiles : `API_URL`, `FRONT_URL`, `PG_CONTAINER`, `CHROME`, `ADMIN_PASSWORD` (compte admin du seed, `admin123` par défaut en développement).
 
-Les scripts d'API créent leurs propres données de test (préfixe `TEST-B1-`) ou réinitialisent les dossiers `DEMO-`, puis nettoient derrière eux.
+Les scripts d'API créent leurs propres données de test (préfixe `TEST-B1-`, `TEST-ADM-`, ou un nonce de session) ou réinitialisent les dossiers `DEMO-`, puis nettoient derrière eux.
+
+`tests/api/admin.sh` exige la migration `20261009023000_admin_cms_analytics` (tables `brouillons_admin`, `historique_admin`, `pages_site` et la colonne `etablissements.actif`) : sur une base en retard, `/api/stats/national` répond 500 et la console 404 ou 500. Vérifier avec `(cd backend && npx prisma migrate status)`.
+
+Deux pièges d'environnement, corrigés dans `lib.sh` et à ne pas remettre : le corps JSON doit passer à `curl` par fichier (`--data-binary`), sinon Git Bash le transcode en page de codes Windows et les accents disparaissent ; et tout chemin transmis à `node` doit passer par `cygpath -w`, sinon `/tmp/…` est lu comme `C:\tmp\…`.
 
 ## Comptes de démonstration (mot de passe `Demo2026!`)
 
