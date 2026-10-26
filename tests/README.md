@@ -12,6 +12,7 @@ Scripts de vérification contre l'application **lancée en local** (`./start.sh`
 ## Lancer
 
 ```bash
+bash tests/toutes-les-api.sh        # les cinq suites d'API à la suite, additionnées dans un seul verdict
 bash tests/api/securite.sh          # droits d'accès, identification EducMaster, jetons, limitation des tentatives
 bash tests/api/admin.sh             # console ADMIN : droits, cycle brouillon → publication, historique, validation des liens de source
 bash tests/api/parcours-eleve.sh    # bilan des notes, moteur d'orientation, vœux
@@ -29,6 +30,8 @@ bash tests/reinitialiser-demo.sh    # remet la démo à zéro : vœux, recommand
 ```
 
 Lancer `reinitialiser-demo.sh` avant `parcours-eleve.mjs` : ce test saisit les vœux de Fatou depuis l'étape 1. Les tests navigateur utilisent tous le port 9333 de Chrome : ils se lancent l'un après l'autre.
+
+`toutes-les-api.sh` attend 60 s entre chaque suite (`PAUSE=0` pour ne pas attendre) : l'identification est limitée à 5 tentatives par minute et par compte — vérifié en provoquant un 429 au 6e essai — et quatre suites se connectent avec `DEMO-3E-0001`. Sans cette pause, la dernière suite échoue sur un 429 qui ne teste rien.
 
 Les captures d'écran sont écrites dans `tests/e2e/captures/` (non versionné). Variables utiles : `API_URL`, `FRONT_URL`, `PG_CONTAINER`, `CHROME`, `ADMIN_PASSWORD` (compte admin du seed, `admin123` par défaut en développement).
 
