@@ -33,11 +33,19 @@ const MAX_ECHANGES_API = 12;
 const DELAI_APPEL_MS = 45_000;
 
 // Réponse déterministe pour les signaux sérieux : ce filet reste local et ne transmet pas le message au bot externe.
+// Racines plutôt que formes conjuguées : « harcel » attrape harcele, harcelle, harcelée, harcèlement ; une
+// correspondance de trop ne coûte qu'un rappel vers un adulte, une correspondance manquée envoie un élève en
+// détresse vers le bot externe.
 const SIGNAUX_DETRESSE = [
-  'harcèlement', 'harcèle', 'harcelée', 'harcelé', 'harcele', 'me frappe', 'me tape', 'me bat', 'violence',
-  'abusé', 'abusée', 'agressée', 'agressé', 'envie de mourir', 'me suicider', 'suicide',
+  'harcel', 'me frappe', 'me tape', 'me bat', 'violence',
+  'abus', 'agress', 'envie de mourir', 'suicid',
   'me faire du mal', 'me blesser', "j'ai peur de rentrer", "j'ai peur de lui", "j'ai peur d'elle",
 ];
+
+// Les diacritiques arrivent tantôt composés (é = un caractère), tantôt décomposés (e + accent) selon le clavier
+// et le client : comparer sans accents évite au filet de dépendre de la forme d'encodage.
+const sans_accents = (valeur: string) => valeur.normalize('NFD').replace(/\p{Diacritic}/gu, '');
+const SIGNAUX_NORMALISES = SIGNAUX_DETRESSE.map((signal) => sans_accents(signal.toLocaleLowerCase('fr')));
 
 const REPONSE_DETRESSE_ELEVE =
   "Ce que tu dis est important, mais je ne suis pas la bonne personne pour t'aider avec ça : je suis un assistant sur l'orientation scolaire. Parle-en dès que possible à un adulte de confiance — un parent, ton professeur principal, le conseiller d'orientation ou le chef d'établissement. Tu peux revenir me parler d'orientation quand tu veux.";
@@ -81,7 +89,8 @@ export class ConseillerService {
     const historique = (conversation?.messages as unknown as MessageEnregistre[] | null) ?? [];
     const id = conversation?.id ?? randomUUID();
     const dateQuestion = new Date().toISOString();
-    const estSignalDetresse = SIGNAUX_DETRESSE.some((signal) => question.toLocaleLowerCase('fr').includes(signal));
+    const questionComparee = sans_accents(question.toLocaleLowerCase('fr'));
+    const estSignalDetresse = SIGNAUX_NORMALISES.some((signal) => questionComparee.includes(signal));
     const reponse = estSignalDetresse
       ? utilisateur.role === 'PARENT' ? REPONSE_DETRESSE_PARENT : REPONSE_DETRESSE_ELEVE
       : await this.appelerGuido(id, question, this.formerHistorique(historique));
