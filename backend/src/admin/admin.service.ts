@@ -40,7 +40,13 @@ const filiereSchema = z.object({
   bourses: z.boolean().nullable().optional(),
   sources: z.array(z.object({
     libelle: z.string().max(300),
-    url: z.string().url().max(2000),
+    // `z.string().url()` accepte `javascript:` et `mailto:` (parseur WHATWG) ; la fiche front rend
+    // cette url dans un <a href>, donc on ne retient que les protocoles consultables.
+    url: z
+      .string()
+      .url()
+      .max(2000)
+      .refine((url) => /^https?:\/\//i.test(url), 'Le lien d’une source doit commencer par http:// ou https://'),
     consulteLe: z.string().max(40),
     officielle: z.boolean(),
   })).nullable().optional(),
