@@ -1,0 +1,23 @@
+# Le dépôt est travaillé depuis Windows (core.autocrlf) et exécuté depuis Linux (conteneur, Render).
+# Sans règle explicite, un script part en CRLF et le noyau lit « bash\r » comme interpréteur : le
+# conteneur échoue au démarrage, et Git Bash tronque les sortie des suites de test.
+*.sh  text eol=lf
+*.ts  text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.md  text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sql text eol=lf
+
+# Binaires : aucune conversion, aucun diff textuel.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
