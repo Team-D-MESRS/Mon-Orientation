@@ -232,14 +232,16 @@ function ChoixUnique<T extends string>({
   labels,
   valeur,
   onChange,
+  legende,
 }: {
   options: readonly T[];
   labels: Record<T, string>;
   valeur: T;
   onChange: (v: T) => void;
+  legende: string;
 }) {
   return (
-    <div className="grid gap-2v" role="radiogroup">
+    <div className="grid gap-2v" role="radiogroup" aria-labelledby={legende}>
       {options.map((o) => (
         <Etiquette key={o} selectionne={valeur === o} onClick={() => onChange(o)} pleineLargeur>
           {labels[o]}
@@ -258,12 +260,14 @@ function ChoixMultiple<T extends string>({
   valeurs,
   onChange,
   max,
+  legende,
 }: {
   options: readonly T[];
   labels: Record<T, string>;
   valeurs: T[];
   onChange: (v: T[]) => void;
   max: number;
+  legende: string;
 }) {
   const basculer = (o: T) => {
     if (valeurs.includes(o)) onChange(valeurs.filter((v) => v !== o));
@@ -272,7 +276,7 @@ function ChoixMultiple<T extends string>({
   return (
     <div>
       <p className="text-sm text-text-secondary mb-3v -mt-2v text-center">({MOTS_NOMBRE[max] ?? max} choix max possibles)</p>
-      <div className="grid gap-2v">
+      <div className="grid gap-2v" role="group" aria-labelledby={legende}>
         {options.map((o) => (
           <Etiquette key={o} selectionne={valeurs.includes(o)} onClick={() => basculer(o)} pleineLargeur>
             {labels[o]}
@@ -289,9 +293,9 @@ function ChoixMultiple<T extends string>({
 /** Échelle 1 (pas du tout) à 10 (tout à fait) — le chiffre et son sens toujours ensemble, jamais un chiffre seul : ça évite l'air de barème noté. */
 const VALEURS_LIKERT: ValeurLikert[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-function EchelleLikert({ valeur, onChange }: { valeur: ValeurLikert | undefined; onChange: (v: ValeurLikert) => void }) {
+function EchelleLikert({ valeur, onChange, legende }: { valeur: ValeurLikert | undefined; onChange: (v: ValeurLikert) => void; legende: string }) {
   return (
-    <div className="grid gap-2v" role="radiogroup">
+    <div className="grid gap-2v" role="radiogroup" aria-labelledby={legende}>
       {VALEURS_LIKERT.map((v) => (
         <Etiquette key={v} selectionne={valeur === v} onClick={() => onChange(v)} pleineLargeur>
           <span className="font-bold text-primary mr-2v">{v}</span>
@@ -305,6 +309,14 @@ function EchelleLikert({ valeur, onChange }: { valeur: ValeurLikert | undefined;
 /** Une question à la fois, dans une zone centrale unique — remplace l'ancienne liste de 12 questions empilées. */
 type EcranQuestion = { chapitre: number; cle: string; titre: string; contenu: ReactNode };
 
+/**
+ * L'identifiant du titre de l'écran courant, servi d'étiquette au groupe de choix (`aria-labelledby`).
+ * Un `role="radiogroup"` sans nom annonce « groupe de cases à choix » puis dix boutons, sans dire à
+ * quelle question ils répondent — le lecteur d'écran doit pouvoir l'énoncer sans que l'utilisateur ait
+ * à remonter la page.
+ */
+const idTitre = (cle: string) => `titre-${cle}`;
+
 function construireEcrans(
   r: ReponsesDecouverte,
   maj: <K extends keyof ReponsesDecouverte>(champ: K, valeur: ReponsesDecouverte[K]) => void,
@@ -317,7 +329,7 @@ function construireEcrans(
     titre: q.texte,
     contenu: (
       <div data-id-question={q.id}>
-        <EchelleLikert valeur={r.riasec.find((x) => x.id === q.id)?.valeur} onChange={(v) => definirRiasec(q.id, v)} />
+        <EchelleLikert legende={idTitre(`riasec-${q.id}`)} valeur={r.riasec.find((x) => x.id === q.id)?.valeur} onChange={(v) => definirRiasec(q.id, v)} />
       </div>
     ),
   }));
@@ -361,6 +373,7 @@ function construireEcrans(
           labels={{ MANUEL: 'Travailler avec tes mains, sur le terrain', INTELLECTUEL: 'Travailler avec des idées, des chiffres ou des mots', MIXTE: 'Un peu des deux' }}
           valeur={r.styleTravail}
           onChange={(v) => maj('styleTravail', v)}
+          legende={idTitre('styleTravail')}
         />
       ),
     },
@@ -374,6 +387,7 @@ function construireEcrans(
           labels={{ SALARIE: 'Être salarié(e) dans une entreprise ou une administration', ENTREPRENEUR: 'Créer ta propre activité', LES_DEUX: 'Les deux, ça dépendra', INDECIS: 'Je ne sais pas encore' }}
           valeur={r.statut}
           onChange={(v) => maj('statut', v)}
+          legende={idTitre('statut')}
         />
       ),
     },
@@ -387,6 +401,7 @@ function construireEcrans(
           labels={{ COURTE: 'Une formation courte pour travailler vite', LONGUE: 'Des études plus longues', PEU_IMPORTE: 'Peu importe, si le métier me plaît' }}
           valeur={r.dureeEtudes}
           onChange={(v) => maj('dureeEtudes', v)}
+          legende={idTitre('dureeEtudes')}
         />
       ),
     },
@@ -394,7 +409,7 @@ function construireEcrans(
       chapitre: 4,
       cle: 'priorites',
       titre: 'Ce qui compte le plus pour toi dans un métier',
-      contenu: <ChoixMultiple options={PRIORITES} labels={LABEL_PRIORITE} valeurs={r.priorites} onChange={(v) => maj('priorites', v)} max={MAX_PRIORITES} />,
+      contenu: <ChoixMultiple legende={idTitre('priorites')} options={PRIORITES} labels={LABEL_PRIORITE} valeurs={r.priorites} onChange={(v) => maj('priorites', v)} max={MAX_PRIORITES} />,
     },
     {
       chapitre: 5,
@@ -406,6 +421,7 @@ function construireEcrans(
           labels={{ OUI: 'Oui', NON: 'Non', INDECIS: 'Je ne sais pas encore' }}
           valeur={r.internat}
           onChange={(v) => maj('internat', v)}
+          legende={idTitre('internat')}
         />
       ),
     },
@@ -419,6 +435,7 @@ function construireEcrans(
           labels={{ OUI: 'Oui', NON: 'Non', INDECIS: 'Je ne sais pas encore' }}
           valeur={r.mobiliteDepartement}
           onChange={(v) => maj('mobiliteDepartement', v)}
+          legende={idTitre('mobiliteDepartement')}
         />
       ),
     },
@@ -780,7 +797,7 @@ function Questionnaire({
                     </>
                   ) : (
                     <div key={ecrans[indexEcran].cle} className="max-w-xl mx-auto animate-[question-entree_260ms_ease-out]">
-                      <h3 className="text-xl md:text-2xl font-bold leading-snug mb-6v text-center">{ecrans[indexEcran].titre}</h3>
+                      <h3 id={idTitre(ecrans[indexEcran].cle)} className="text-xl md:text-2xl font-bold leading-snug mb-6v text-center">{ecrans[indexEcran].titre}</h3>
                       {ecrans[indexEcran].contenu}
                     </div>
                   )}
