@@ -1166,7 +1166,6 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
 .mo-step-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .mo-step-list li { display: flex; flex-direction: column; min-height: 196px; padding: 8px; border-radius: 26px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .3); backdrop-filter: blur(10px); }
 .mo-step-card { flex: 1; display: flex; flex-direction: column; padding: 18px; border-radius: 19px; background: #fff; color: var(--mo-ink); }
-.mo-step-number { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--mo-mint); color: var(--mo-green-deep); font: 800 13px/1 var(--font-sans); }
 .mo-step-list h3 { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 22px; }
 .mo-step-list p { margin: 6px 0 0; color: var(--mo-muted); font-size: 14px; line-height: 1.5; }
 
@@ -1333,7 +1332,7 @@ a, button, summary, [role='button'], label[for] { touch-action: manipulation; }
 .mo-filiere-cover span, .mo-series-grid a, .mo-series-skeleton { border-radius: 999px; }
 .bj-btn { padding-left: 22px; padding-right: 22px; }
 .bj-icon-btn, .mo-tm-fleche, .mo-logo-mark, .mo-domain-icon, .mo-domain-arrow, .mo-compact-icon,
-.mo-trust-icon, .mo-step-number, .mo-guido-avatar { border-radius: 50%; }
+.mo-trust-icon, .mo-guido-avatar { border-radius: 50%; }
 .mo-profile-top > span { border-radius: 999px; }
 
 /* Champs : capsule pour une ligne, grands arrondis pour le texte long */
@@ -1510,7 +1509,6 @@ main nav[aria-label="Pages d'information"] { border-radius: 30px; }
 .mo-step-list { gap: 14px; }
 .mo-step-list li { min-height: 0; padding: 0; border: 0; border-radius: 28px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .mo-step-card { height: 100%; padding: 24px; border-radius: 28px; }
-.mo-step-number { width: 40px; height: 40px; background: var(--flat-jaune); color: var(--flat-encre); font-size: 14px; }
 .mo-step-list h3 { margin-top: 20px; font-size: 21px; font-weight: 600; }
 .mo-step-list h3 svg { color: var(--flat-vert); }
 .mo-process-intro .mo-cta-decouverte { padding: 15px 22px; background: #fff; color: var(--flat-encre); font-weight: 600; }
@@ -1637,7 +1635,6 @@ main nav[aria-label="Pages d'information"] { padding: 10px; }
 .mo-card-link, .mo-profile-sable .mo-card-link { background: var(--flat-vert); color: #fff; }
 
 /* Chemin simple : numéros en vert pâle */
-.mo-step-number { background: var(--flat-vert-clair); color: var(--flat-vert); }
 
 /* Guido : scène neutre */
 .mo-chat-scene { background: var(--flat-vert-clair); }
