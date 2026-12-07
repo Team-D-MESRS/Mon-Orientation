@@ -17,7 +17,11 @@ export function EmptyState({ icon, title, description, action, className }: Empt
           {icon}
         </span>
       )}
-      <p className="font-semibold">{title}</p>
+      {/* Le message devient un titre : « Aucune note disponible » EST le contenu de la section pour qui
+          navigue par les titres. En `<p>`, la section disparaissait de la liste — impossible de distinguer
+          « vide » de « absent ». Aucun style global ne cible les h2 hors de l'accueil, et preflight remet
+          leur corps à `inherit` : le rendu ne change pas. */}
+      <h2 className="font-semibold">{title}</h2>
       {description && <p className="text-sm text-text-secondary max-w-sm">{description}</p>}
       {action && <div className="mt-3v">{action}</div>}
     </div>
