@@ -177,10 +177,10 @@ export function GuidoWidget() {
           aria-modal="false"
           aria-labelledby="guido-widget-title"
           tabIndex={-1}
-          className="fixed z-[60] right-3 bottom-24 sm:right-6 w-[calc(100vw-1.5rem)] max-w-[400px] flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_48px_rgba(21,44,53,0.24)] outline-none"
+          className="fixed z-[60] right-3 bottom-24 sm:right-6 w-[calc(100vw-1.5rem)] max-w-[400px] flex flex-col overflow-hidden rounded-[28px] bg-surface shadow-[0_24px_60px_-20px_rgba(15,42,51,0.4)] outline-none"
           style={{ height: 'min(76dvh, 620px)', maxHeight: 'calc(100dvh - 7rem)' }}
         >
-          <header className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border bg-surface-raised">
+          <header className="flex items-center justify-between gap-3 px-4 py-3 bg-surface">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-11 h-11 shrink-0 rounded-full bg-primary-soft overflow-hidden flex items-center justify-center">
                 <Image src="/images/guido-mascotte.webp" alt="" width={44} height={44} className="w-11 h-11 object-contain" priority />
@@ -203,10 +203,10 @@ export function GuidoWidget() {
           </header>
 
           {estParent && enfants.length > 1 && (
-            <label className="flex items-center gap-2 px-4 py-2 border-b border-border text-xs text-text-secondary">
+            <label className="flex items-center gap-2 px-4 py-2 text-xs text-text-secondary">
               <span className="shrink-0">Conversation pour</span>
               <span className="relative flex-1 min-w-0">
-                <select value={nip} onChange={(event) => changerEnfant(event.target.value)} disabled={chargementEnfants || envoi} className="w-full appearance-none rounded-lg border border-border-strong bg-surface px-3 py-2 pr-8 text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary">
+                <select value={nip} onChange={(event) => changerEnfant(event.target.value)} disabled={chargementEnfants || envoi} className="w-full appearance-none rounded-full border-0 bg-surface-sunken px-4 py-2 pr-8 text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary">
                   {enfants.map((enfant) => <option key={enfant.nip} value={enfant.nip}>{enfant.prenom} {enfant.nom}</option>)}
                 </select>
                 <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
@@ -253,7 +253,7 @@ export function GuidoWidget() {
                 {messages.length === 0 && (
                   <div className="flex flex-wrap gap-2 pt-1" aria-label="Suggestions de questions">
                     {questions.map((question) => (
-                      <button key={question} type="button" onClick={() => void envoyer(question)} disabled={envoi} className="rounded-full border border-border-strong bg-surface px-3 py-2 text-left text-xs leading-snug hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50">
+                      <button key={question} type="button" onClick={() => void envoyer(question)} disabled={envoi} className="rounded-full bg-surface-sunken px-3.5 py-2 text-left text-xs leading-snug hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50">
                         {question}
                       </button>
                     ))}
@@ -271,7 +271,7 @@ export function GuidoWidget() {
 
               {erreur && <p role="alert" className="mx-4 mb-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-strong">{erreur}</p>}
 
-              <form onSubmit={soumettre} className="border-t border-border p-3 flex items-end gap-2">
+              <form onSubmit={soumettre} className="p-3 flex items-end gap-2">
                 <label htmlFor="guido-widget-question" className="sr-only">{estParent ? 'Votre question à Guido' : 'Ta question à Guido'}</label>
                 <textarea
                   ref={saisieRef}
@@ -283,7 +283,7 @@ export function GuidoWidget() {
                   onKeyDown={toucheClavier}
                   disabled={envoi}
                   placeholder={estParent ? 'Écrivez votre question…' : 'Écris ta question…'}
-                  className="min-w-0 flex-1 resize-none rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
+                  className="min-w-0 flex-1 resize-none rounded-[22px] border-0 bg-surface-sunken px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
                 />
                 <button type="submit" disabled={envoi || !saisie.trim()} aria-label="Envoyer la question" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-text-on-primary hover:bg-primary-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50">
                   <Send size={17} aria-hidden="true" />
@@ -305,9 +305,9 @@ export function GuidoWidget() {
         aria-haspopup="dialog"
         aria-controls={ouvert ? 'guido-widget-panel' : undefined}
         onClick={() => setOuvert((etat) => !etat)}
-        className="fixed z-[61] bottom-4 right-4 sm:bottom-6 sm:right-6 flex h-[68px] w-[68px] items-center justify-center rounded-full border-[3px] border-surface bg-primary shadow-[0_8px_24px_rgba(21,44,53,0.28)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary print:hidden"
+        className="fixed z-[61] bottom-4 right-4 sm:bottom-6 sm:right-6 flex h-[58px] w-[58px] sm:h-[68px] sm:w-[68px] items-center justify-center rounded-full border-[3px] border-surface bg-primary shadow-[0_10px_24px_-10px_rgba(15,42,51,0.45)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary print:hidden"
       >
-        {ouvert ? <X size={25} className="text-text-on-primary" aria-hidden="true" /> : <Image src="/images/guido-mascotte.webp" alt="" width={62} height={62} className="h-[62px] w-[62px] object-contain" priority />}
+        {ouvert ? <X size={25} className="text-text-on-primary" aria-hidden="true" /> : <Image src="/images/guido-mascotte.webp" alt="" width={62} height={62} className="h-[52px] w-[52px] sm:h-[62px] sm:w-[62px] object-contain" priority />}
         <span className="absolute -bottom-1 rounded-full border-2 border-surface bg-accent px-2 py-0.5 text-[10px] font-bold leading-none text-text">Guido</span>
       </button>
     </div>
