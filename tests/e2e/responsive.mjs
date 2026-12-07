@@ -119,10 +119,11 @@ try {
   await nav.attendre("!document.getElementById('menu-mobile')");
   r.verifier('Menu mobile refermé après Échap', await nav.evaluer("!document.getElementById('menu-mobile')"));
 
-  // ── 5. Administrateur : 5 liens dans l'en-tête -> la nav desktop attend un seuil plus large (lg, 1024px)
-  //     que le tronc commun (md, 768px), sans jamais déborder ni se replier sur deux lignes entre-temps.
+  // ── 5. Administrateur : l'en-tête Aurora ne garde que trois liens quel que soit le rôle (layout/
+  //     navigation.ts) — la nav desktop se montre donc dès md (768px). On contrôle les deux côtés du
+  //     seuil, sans débordement ni repli sur deux lignes.
   await connecter('admin@monorientation.bj', 'admin123', '/personnels');
-  for (const largeur of [768, 900, 1000, 1023, 1024, 1152]) {
+  for (const largeur of [375, 767, 768, 900, 1024, 1152]) {
     await nav.taille(largeur, 900);
     await nav.aller(`${BASE}/admin`);
     await nav.attendre("document.readyState === 'complete'");
@@ -130,16 +131,21 @@ try {
     const info = await nav.evaluer(`
       (() => {
         const nav = document.querySelector('header nav[aria-label="Navigation principale"]');
+        const cache = getComputedStyle(nav).display === 'none';
+        // Le repli se lit sur les hauteurs relatives des liens, pas sur celle du conteneur : les
+        // pastilles de l'en-tête font 38 px sur une ligne, un seuil fixe les confondrait avec deux.
+        const hauts = [...nav.querySelectorAll('a')].map((a) => Math.round(a.getBoundingClientRect().top));
         return {
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          navVisible: getComputedStyle(nav).display !== 'none',
-          navUneLigne: getComputedStyle(nav).display === 'none' || nav.getBoundingClientRect().height < 30,
+          navVisible: !cache,
+          navUneLigne: cache || new Set(hauts).size <= 1,
+          liens: hauts.length,
         };
       })()
     `);
     r.verifier(`Administration @ ${largeur}px : sans débordement`, info.overflow <= 1, JSON.stringify(info));
     r.verifier(`Administration @ ${largeur}px : nav sur une seule ligne (pas de repli)`, info.navUneLigne, JSON.stringify(info));
-    const attendu = largeur >= 1024;
+    const attendu = largeur >= 768;
     r.verifier(`Administration @ ${largeur}px : nav desktop ${attendu ? 'visible' : 'repliée'}`, info.navVisible === attendu, JSON.stringify(info));
   }
   await nav.taille(1024, 900);
