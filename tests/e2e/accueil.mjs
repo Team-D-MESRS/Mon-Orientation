@@ -31,14 +31,29 @@ const accueil = async () => {
   await nav.aller(`${BASE}/`);
   await nav.attendre(`${series}.length === 14 && ${domaines}.length === 16`);
 };
-// Fait défiler toute la page par paliers (déclenche les apparitions), puis revient en haut
+// Fait défiler toute la page par paliers (déclenche les apparitions), puis revient en haut.
+// behavior: 'instant' : html a scroll-behavior: smooth, chaque scrollTo annule le précédent et la
+// page plafonnait à 3 544 px sur 7 021 — les dernières sections restaient masquées.
+// Sous 767 px, les grilles deviennent des rangées à défilement horizontal : une tuile sortie sur la
+// droite n'intersecte pas le viewport et attend le balayage du doigt, qu'on simule ici.
 const defiler = () =>
   nav.evaluer(`(async () => {
     for (let y = 0; y <= document.documentElement.scrollHeight; y += innerHeight / 2) {
-      scrollTo(0, y);
+      scrollTo({ top: y, behavior: 'instant' });
       await new Promise((r) => setTimeout(r, 120));
     }
-    scrollTo(0, 0);
+    for (const rangee of document.querySelectorAll('main *')) {
+      const deborde = rangee.scrollWidth - rangee.clientWidth > 8 && ['auto', 'scroll'].includes(getComputedStyle(rangee).overflowX);
+      if (!deborde) continue;
+      rangee.scrollIntoView({ block: 'center', behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 120));
+      for (let x = 0; x <= rangee.scrollWidth; x += rangee.clientWidth / 2) {
+        rangee.scrollLeft = x;
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      rangee.scrollLeft = 0;
+    }
+    scrollTo({ top: 0, behavior: 'instant' });
     return true;
   })()`);
 const tousApparus = "document.querySelectorAll('[data-apparition]:not([data-apparu])').length === 0";
