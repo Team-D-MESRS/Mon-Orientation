@@ -1117,3 +1117,49 @@ main { background: transparent; padding-top: 28px; }
 .bj-container.max-w-3xl { max-width: 48rem; }
 .bj-container.max-w-4xl { max-width: 56rem; }
 
+/* --------------------------------------------------------------------------
+   Briques communes
+   -------------------------------------------------------------------------- */
+.mo-container { width: 100%; max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+
+.mo-aurora,
+.mo-aurora-deep { position: relative; isolation: isolate; overflow: hidden; color: #fff; }
+.mo-aurora { background: var(--mo-aurora-base); }
+.mo-aurora-deep { background: var(--mo-aurora-deep-base); }
+.mo-aurora::before,
+.mo-aurora-deep::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--mo-aurora-blobs);
+  filter: blur(70px);
+}
+.mo-aurora-deep::before { background: var(--mo-aurora-deep-blobs); filter: blur(50px); }
+.mo-aurora::after,
+.mo-aurora-deep::after,
+.mo-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--mo-grain);
+  background-size: 240px;
+  opacity: .26;
+  mix-blend-mode: soft-light;
+}
+
+.mo-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--mo-green);
+  font: 700 11px/1.2 var(--font-sans);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.mo-kicker-light { color: #fff; }
+
