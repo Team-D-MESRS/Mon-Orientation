@@ -1367,3 +1367,36 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
   box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .5);
 }
 
+/* --------------------------------------------------------------------------
+   Pied de page : panneau sombre granuleux, coins arrondis
+   -------------------------------------------------------------------------- */
+.mo-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 1360px;
+  margin: 40px auto 12px;
+  border-radius: 32px;
+  color: #fff;
+  background:
+    radial-gradient(50% 80% at 0% 0%, rgba(11, 143, 103, .45) 0%, rgba(11, 143, 103, 0) 100%),
+    radial-gradient(40% 70% at 100% 100%, rgba(217, 80, 92, .32) 0%, rgba(217, 80, 92, 0) 100%),
+    radial-gradient(30% 60% at 85% 0%, rgba(252, 209, 22, .14) 0%, rgba(252, 209, 22, 0) 100%),
+    #0A221C;
+}
+@media (max-width: 1383px) { .mo-footer { margin-left: 12px; margin-right: 12px; } }
+.mo-footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--mo-grain);
+  background-size: 240px;
+  opacity: .35;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.mo-footer .text-bj-gray-750 { color: #EAF4EF; }
+.mo-footer .border-bj-gray-425 { border-color: rgba(214, 245, 230, .16); }
+.mo-footer .hover\:text-white:hover { color: #fff; }
+
