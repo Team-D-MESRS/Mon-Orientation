@@ -1592,3 +1592,16 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
 .mo-card-link { display: inline-flex; align-items: center; gap: 7px; width: fit-content; margin-top: auto; padding: 9px 13px; border-radius: 11px; background: #fff; color: var(--mo-ink); font-size: 13px; font-weight: 700; }
 .mo-profile-inner .mo-card-link { margin-top: 26px; }
 
+/* Raccourci « après le bac » en bande cadre blanc */
+.mo-bac-panel { display: grid; grid-template-columns: 1fr 1.25fr; gap: 28px; align-items: center; margin-top: 18px; padding: 26px 28px; border-radius: 30px; background: #fff; box-shadow: var(--shadow-card); text-align: left; }
+.mo-bac-panel h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 22px/1.15 var(--font-sans); letter-spacing: -.03em; }
+.mo-bac-panel h2 svg { color: var(--mo-green); }
+.mo-bac-question { margin: 14px 0 4px; font-size: 13px; font-weight: 700; }
+.mo-bac-help { margin: 0 0 12px; color: var(--mo-muted); font-size: 13px; line-height: 1.5; }
+.mo-bac-link { display: inline-flex; align-items: center; gap: 6px; color: var(--mo-green-deep); font-size: 13px; font-weight: 700; }
+.mo-bac-divider { display: none; }
+.mo-series-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mo-series-grid a { display: block; padding: 11px 4px; border: 1px solid var(--mo-line); border-radius: 12px; background: #FAFBF9; color: var(--mo-ink); text-align: center; font-size: 13px; font-weight: 700; transition: all 160ms ease; }
+.mo-series-grid a:hover { border-color: var(--mo-green); background: var(--mo-mint); color: var(--mo-green-deep); transform: translateY(-2px); }
+.mo-series-skeleton { height: 42px; border-radius: 12px; background: #EDF0EE; }
+
