@@ -1320,3 +1320,50 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
 .bubble-user { border: 0; border-radius: 18px 18px 6px 18px; background: var(--mo-ink); color: #fff; padding: 12px 16px; }
 .bubble-assistant { border: 0; border-radius: 18px 18px 18px 6px; background: #fff; box-shadow: var(--shadow-card); padding: 12px 16px; }
 
+/* --------------------------------------------------------------------------
+   Bandeau d'espace (CadreEspace) : panneau aurora dense, texte blanc
+   -------------------------------------------------------------------------- */
+.bj-subheader {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 1360px;
+  margin: 12px auto 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--mo-aurora-deep);
+  color: #fff;
+}
+@media (min-width: 1384px) { .bj-subheader { margin-left: auto; margin-right: auto; } }
+@media (max-width: 1383px) { .bj-subheader { margin-left: 12px; margin-right: 12px; } }
+.bj-subheader::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--mo-grain);
+  background-size: 240px;
+  opacity: .42;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.bj-subheader h1 { color: #fff !important; letter-spacing: -.03em; }
+.bj-subheader .text-text-secondary,
+.bj-subheader .text-primary { color: #fff; }
+.bj-subheader label { color: #fff; }
+.bj-subheader [role='note'] { color: var(--mo-ink); background: rgba(255, 255, 255, .92); border-color: transparent; }
+.bj-subheader nav[aria-label='Espace apprenant'] a {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .28);
+  color: #fff;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.bj-subheader nav[aria-label='Espace apprenant'] a:hover { background: rgba(255, 255, 255, .22); color: #fff; border-color: rgba(255, 255, 255, .5); }
+.bj-subheader nav[aria-label='Espace apprenant'] a[aria-current='page'] {
+  background: #fff;
+  color: var(--mo-green-deep);
+  border-color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .5);
+}
+
