@@ -83,3 +83,6 @@ docs/*
 !docs/admin-dges/
 docs/admin-dges/*
 !docs/admin-dges/*.md
+
+# Registre des advis npm : document d'arbitrage, versionné comme les notes Admin/DGES.
+!docs/securite-dependances.md
