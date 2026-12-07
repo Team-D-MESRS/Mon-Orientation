@@ -663,8 +663,7 @@ main { background: transparent; padding-top: 28px; }
   background: var(--mo-aurora-blobs);
   filter: blur(70px);
 }
-.mo-aurora::after,
-.mo-grain::after {
+.mo-aurora::after {
   content: '';
   position: absolute;
   inset: 0;
