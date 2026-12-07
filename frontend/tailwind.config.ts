@@ -76,10 +76,11 @@ const config: Config = {
         'border-strong': 'var(--color-border-strong)',
       },
       fontFamily: {
-        sans: ['DM Sans', 'system-ui', 'sans-serif'],
-        // Réservée aux grands titres (display / H1 de section) pour une touche éditoriale plus chaleureuse
-        // qu'un site tout-Montserrat ; jamais pour du texte courant, des boutons ou des libellés d'UI.
-        serif: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['Poppins', 'system-ui', 'sans-serif'],
+        // La refonte Aurora ne garde qu'une seule famille : les titres se différencient par le corps et le
+        // graissage (600/700), plus par un serif éditorial. « font-serif » reste défini pour ne pas casser
+        // les classes existantes, mais pointe désormais sur la même famille que « font-sans ».
+        serif: ['Poppins', 'system-ui', 'sans-serif'],
       },
       spacing: {
         '1v': '4px',
