@@ -1551,3 +1551,19 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
 .mo-tm-fleche { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(15, 42, 51, .14); border-radius: 50%; background: rgba(255, 255, 255, .7); color: var(--mo-ink); cursor: pointer; transition: background-color 160ms ease; }
 .mo-tm-fleche:hover { background: #fff; }
 
+/* ---- Bande de repères (chevauche le bas du héros) ---- */
+.mo-proof-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 1080px;
+  margin: 40px auto 0;
+  padding: 8px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+.mo-proof-strip div { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: 18px; text-align: left; }
+.mo-proof-strip div + div { box-shadow: inset 1px 0 0 var(--mo-line); }
+.mo-proof-strip strong { color: var(--mo-ink); font-size: 15px; letter-spacing: -.02em; }
+.mo-proof-strip span { color: var(--mo-muted); font-size: 12.5px; }
+
