@@ -1067,6 +1067,9 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
 .mo-tm-points li { display: grid; place-items: center; min-width: 14px; min-height: 24px; }
 .mo-tm-fleche { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(15, 42, 51, .14); border-radius: 50%; background: rgba(255, 255, 255, .7); color: var(--mo-ink); cursor: pointer; transition: background-color 160ms ease; }
 .mo-tm-fleche:hover { background: #fff; }
+/* Mention d'illustration sous le carrousel : petite, mais en encre franche. Un gris pâle sur le pastel du
+   héros se lit comme une clause de bas de page, alors qu'elle dit que les avis ne sont pas des élèves. */
+.mo-tm-illustration { margin: 14px auto 0; max-width: 42ch; text-align: center; text-wrap: balance; color: var(--mo-ink); font-size: 12px; font-weight: 600; }
 
 /* ---- Bande de repères (chevauche le bas du héros) ---- */
 .mo-proof-strip {

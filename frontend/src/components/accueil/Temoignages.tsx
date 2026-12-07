@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import { TEMOIGNAGES } from '@/lib/temoignages';
+import { TEMOIGNAGES, TEMOIGNAGES_ILLUSTRATIFS } from '@/lib/temoignages';
 
 const N = TEMOIGNAGES.length;
 const DELAI_MS = 6500;
@@ -144,6 +144,13 @@ export function Temoignages() {
           </button>
         )}
       </div>
+
+      {/* Les prénoms et citations du fichier de données sont écrits pour la maquette. Tant que le drapeau
+          n'est pas redescendu (témoignages réels + consentement recueillis), la page le dit : sur un site
+          d'État, un avis inventé présenté comme vrai ne se rattrape pas après coup. */}
+      {TEMOIGNAGES_ILLUSTRATIFS && (
+        <p className="mo-tm-illustration">Avis d’illustration — aucun témoignage réel n’a encore été recueilli.</p>
+      )}
     </div>
   );
 }
