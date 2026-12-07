@@ -2222,3 +2222,114 @@ main nav[aria-label="Pages d'information"] { padding: 10px; }
 .mo-bac-panel { margin-top: 56px; }
 @media (max-width: 767px) { .mo-bac-panel { margin-top: 36px; } }
 
+/* ==========================================================================
+   Mobile « natif » (≤ 767 px)
+   Les grilles de cartes deviennent des rangées horizontales à défilement
+   aimanté (la carte suivante dépasse pour inviter au geste), le héros tient
+   dans l'écran avec une carte d'avis pleine largeur à balayer.
+   ========================================================================== */
+@media (max-width: 767px) {
+  :root { --header-h: 72px; }
+  .bj-header { padding: 10px 10px 0; }
+  .mo-nav-bar .h-16 { height: 60px; }
+  .mo-logo-mark { width: 40px; height: 40px; font-size: 12px; }
+  .mo-logo-name { font-size: 14px; }
+  .mo-logo-sub { font-size: 10.5px; }
+  main { padding-top: 20px; }
+
+  /* Héros compact */
+  .mo-hero { margin-top: calc(-1 * (var(--header-h) + 20px)); padding: calc(var(--header-h) + 34px) 0 28px; }
+  .mo-hero h1 { font-size: clamp(30px, 8.6vw, 38px); }
+  .mo-hero-lede { margin-top: 12px; font-size: 14.5px; line-height: 1.55; }
+  .mo-hero-kicker { font-size: 11px; margin-bottom: 10px; }
+  .mo-hero-avis { margin-top: 26px; }
+
+  /* Carrousel : une carte pleine largeur, pas de tranches latérales */
+  .mo-tm-piste { height: 468px; }
+  .mo-tm-slide[data-pos='0'] { --w: calc(100vw - 32px); --h: 460px; margin: 0; }
+  .mo-tm-slide[data-pos='1'], .mo-tm-slide[data-pos='2'], .mo-tm-slide[data-pos='3'] { --w: 0px; margin: 0; opacity: 0; }
+  .mo-tm-slide[data-pos='0'] .mo-tm-carte { flex-direction: column-reverse; padding: 6px; border-radius: 30px; }
+  .mo-tm-slide[data-pos='0'] .mo-tm-photo { flex: 0 0 210px; border-radius: 24px; }
+  .mo-tm-slide[data-pos='0'] .mo-tm-texte { flex: 1 1 auto; opacity: 1; }
+  .mo-tm-texte-inner { width: 100%; padding: 16px 14px 10px; }
+  .mo-tm-chiffre { font-size: 21px; }
+  .mo-tm-citation { margin-top: 12px; font-size: 15px; line-height: 1.5; }
+  .mo-tm-tags { margin-top: 14px; }
+  .mo-tm-marque { font-size: 24px; bottom: 14px; }
+  .mo-tm-controles { margin-top: 16px; gap: 10px; }
+
+  /* Rangées horizontales aimantées */
+  .mo-profile-grid, .mo-proof-strip, .mo-domain-featured, .mo-trust-grid, .mo-step-list {
+    display: flex;
+    gap: 12px;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 6px 16px 18px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mo-profile-grid::-webkit-scrollbar, .mo-proof-strip::-webkit-scrollbar, .mo-domain-featured::-webkit-scrollbar,
+  .mo-trust-grid::-webkit-scrollbar, .mo-step-list::-webkit-scrollbar { display: none; }
+  .mo-profile-grid > *, .mo-domain-featured > *, .mo-trust-grid > *, .mo-step-list > * { flex: 0 0 82%; scroll-snap-align: start; }
+  .mo-proof-strip > * { flex: 0 0 auto; scroll-snap-align: start; }
+  .mo-proof-strip { max-width: none; margin-top: 28px; }
+  .mo-proof-strip .mo-repere { padding: 12px 18px 12px 12px; border-radius: 999px; }
+  .mo-proof-strip .mo-repere-texte strong { white-space: nowrap; font-size: 14px; }
+  .mo-proof-strip .mo-repere-texte small { white-space: nowrap; font-size: 12px; }
+  .mo-proof-strip .mo-repere > .mo-repere-icone { width: 42px; height: 42px; }
+  .mo-profile-grid { margin-top: 32px; }
+  .mo-profile-inner { min-height: 290px; }
+  .mo-trust-grid { margin-top: 32px; }
+  .mo-domain-featured { margin-top: 0; }
+  .mo-domain-image { height: 190px; }
+
+  /* Panneau « chemin simple » : la rangée déborde jusqu'aux bords du panneau */
+  .mo-process-panel { padding: 40px 0 26px; }
+  .mo-process-intro { padding: 0 22px; }
+  .mo-process-grid { gap: 28px; }
+  .mo-step-list { margin: 0; padding: 4px 22px 8px; scroll-padding: 0 22px; }
+  .mo-step-list > * { flex-basis: 78%; }
+  .mo-process-intro .mo-cta-decouverte { width: 100%; justify-content: center; }
+
+  /* Sections */
+  .mo-section { padding: 60px 0; }
+  .mo-section-tight { padding-top: 24px; }
+  .mo-trouver { padding-top: 48px; }
+  .mo-section-heading h2, .mo-guido-copy h2 { font-size: clamp(28px, 8vw, 36px); }
+  .mo-section-heading p, .mo-guido-copy > p { font-size: 15px; }
+  .mo-hero-actions { flex-direction: column; gap: 12px; }
+  .mo-search button { padding: 0 18px; }
+  .mo-domain-compact { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mo-domain-compact a { min-height: 56px; padding: 8px 12px 8px 8px; }
+  .mo-domain-compact a > svg { display: none; }
+  .mo-compact-icon { width: 36px; height: 36px; }
+  .mo-domain-compact strong { font-size: 13px; }
+  .mo-guido-grid { gap: 32px; }
+  .mo-guido-copy .mo-button { width: 100%; }
+  .mo-final h2 { font-size: clamp(28px, 8vw, 36px); }
+  .mo-final-actions { flex-direction: column; }
+  .mo-final-actions .mo-button { width: 100%; }
+  .mo-bac-voie { padding: 20px; }
+  .mo-bac-cta { width: 100%; justify-content: center; }
+  .mo-help-line { font-size: 13px; line-height: 1.7; }
+
+  /* Pages intérieures : navigation des pages d'aide en rangée défilante */
+  main nav[aria-label="Pages d'information"] { padding: 6px; border-radius: 999px; }
+  main nav[aria-label="Pages d'information"] ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  main nav[aria-label="Pages d'information"] ul::-webkit-scrollbar { display: none; }
+  main nav[aria-label="Pages d'information"] a { white-space: nowrap; }
+  .bj-subheader { margin-left: 10px; margin-right: 10px; border-radius: 28px; }
+  .mo-footer { margin: 28px 10px 10px; border-radius: 30px; }
+}
+@media (max-width: 767px) {
+  .mo-tm-piste { height: 418px; }
+  .mo-tm-slide[data-pos='0'] { --h: 410px; }
+  .mo-tm-slide[data-pos='0'] .mo-tm-photo { flex-basis: 200px; }
+  .mo-tm-citation { margin-top: 10px; }
+  .mo-hero-actions { align-items: center; }
+  .mo-hero-actions > div { flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+}
