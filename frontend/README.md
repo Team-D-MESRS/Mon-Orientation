@@ -40,7 +40,9 @@ Elle consomme l'API décrite dans [../backend/README.md](../backend/README.md) e
 | HTTP | Axios, avec intercepteurs pour le jeton et son rafraîchissement automatique |
 | Icônes | lucide-react |
 | Polices | DM Sans (texte) et Fraunces (éditorial), via Google Fonts |
-| Prévues mais pas encore utilisées | TanStack Query, next-intl (langues nationales), next-pwa (hors-ligne) |
+| Prévues mais pas encore utilisées | TanStack Query, next-intl (langues nationales) |
+
+Le mode hors-ligne n'est pas câblé : `next-pwa` était déclaré dans `dependencies` sans jamais être importé ni configuré dans `next.config.js`. Retiré : il apportait 370 paquets et dix avis de sécurité. À réintroduire avec un vrai service worker seulement si la fonctionnalité est retenue.
 
 ---
 
