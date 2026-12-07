@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { lancerNavigateur, rapporteur } from './cdp.mjs';
@@ -10,6 +11,17 @@ const nav = await lancerNavigateur();
 const r = rapporteur();
 const texte = (sel) => `(document.querySelector(${JSON.stringify(sel)})?.textContent ?? '')`;
 const contient = (t) => `document.body.textContent.includes(${JSON.stringify(t)})`;
+
+const sql = (requete) =>
+  execSync(`docker exec -i ${process.env.PG_CONTAINER ?? 'mo-postgres'} psql -U mo_user -d mon_orientation -q`, { input: requete });
+// Le scénario saisit des vœux et fait remplir le questionnaire à Adama (jusqu'à son mot de passe). Sans
+// ce rappel, une 2e passe trouvait des dossiers déjà remplis — et « Commencer » devenu « Continuer ».
+const reinitialiser = () =>
+  sql(`delete from preferences where apprenant_nip like 'DEMO-%';
+delete from favoris where apprenant_nip like 'DEMO-%';
+delete from recommandations where apprenant_nip like 'DEMO-%';
+delete from decouvertes where apprenant_nip = 'DEMO-4E-0001';
+delete from utilisateurs where nip = 'DEMO-4E-0001';`);
 
 // Mot de passe par défaut : celui des comptes de démonstration déjà créés (Fatou, Koffi, parent, DGES).
 // Adama n'a pas encore de compte après une réinitialisation : sa 1re identification prend sa date de
@@ -39,32 +51,82 @@ async function choisirEtablissement(libelle) {
   await nav.cliquerTexte(libelle, 'fieldset label');
   await nav.cliquerTexte('Enregistrer et continuer', 'button');
 }
-// Test RIASEC (18 questions par étape) : répond à la même valeur (1 à 5) pour toutes les questions
-// visibles sur l'étape courante, pour ne pas dépendre du texte exact de chaque question.
-async function repondreQuestionsVisibles(valeur) {
+// Le questionnaire se parcourt désormais un écran par question (18 échelles RIASEC puis les choix) :
+// à chaque écran, on répond — « 4 – Un peu » sur une échelle, le premier choix sinon — puis on avance.
+async function repondreEcranCourant() {
+  if (await nav.evaluer("!!document.querySelector('#metier-envisage')")) {
+    await nav.saisir('#metier-envisage', 'Mécanicien automobile');
+    return;
+  }
+  // Seuls les écrans RIASEC portent [data-id-question] : les écrans de choix (style de travail,
+  // statut, internat…) sont le conteneur du titre de question. Sans ce repli, aucun bouton trouvé,
+  // donc aucune réponse, et « Suivant » restait désactivé.
   await nav.evaluer(`(() => {
-    document.querySelectorAll('[data-id-question]').forEach((groupe) => {
-      const bouton = [...groupe.querySelectorAll('button[aria-label]')].find((b) => b.getAttribute('aria-label').startsWith(${JSON.stringify(String(valeur))}));
-      if (bouton) bouton.click();
-    });
-    return true;
+    const zone = document.querySelector('[data-id-question]') ?? document.querySelector('main h3')?.parentElement;
+    const boutons = [...(zone?.querySelectorAll('button') ?? [])];
+    if (!boutons.length) return 'libre';
+    const echelle = boutons.find((b) => b.textContent.trim().startsWith('4'));
+    (echelle ?? boutons.find((b) => b.getAttribute('aria-pressed') !== 'true') ?? boutons[0]).click();
+    return 'choix';
   })()`);
+}
+const SUIVANT = "[...document.querySelectorAll('main button')].find((x) => x.textContent.trim() === 'Suivant')";
+const TITRE_ECRAN = "(document.querySelector('main h3')?.textContent ?? '')";
+const patienter = (ms) => new Promise((res) => setTimeout(res, ms));
+async function parcourirQuestionnaire() {
+  await nav.cliquerTexte('Commencer', 'main button');
+  await nav.attendre("!!document.querySelector('main h3')");
+  let dernier = '';
+  for (let i = 0; i < 45; i += 1) {
+    await repondreEcranCourant();
+    // La réponse passe par l'état React : « Suivant » ne se réactive qu'au rendu qui suit.
+    await nav.attendre(`${SUIVANT}?.disabled === false`, 8000).catch(async () => {
+      throw new Error(`questionnaire : « Suivant » reste désactivé sur « ${await nav.evaluer(TITRE_ECRAN)} »`);
+    });
+    dernier = await nav.evaluer(TITRE_ECRAN);
+    // allerA() ignore deux navigation à moins de 300 ms d'intervalle (garde anti-double-clic) : sans
+    // cette pause, un clic sur deux passait à travers et le titre ne bougeait pas.
+    for (let tentative = 0; tentative < 3; tentative += 1) {
+      await nav.evaluer(`${SUIVANT}?.click(); true`);
+      await patienter(350);
+      // Soit l'écran suivant a rendu son titre, soit il n'y a plus de « Suivant » : écran de vérification.
+      if (await nav.evaluer(`!${SUIVANT} || ${TITRE_ECRAN} !== ${JSON.stringify(dernier)}`)) break;
+    }
+    if (await nav.evaluer(`!${SUIVANT}`)) return true;
+    if (await nav.evaluer(TITRE_ECRAN) === dernier) throw new Error(`questionnaire : bloqué sur « ${dernier} »`);
+  }
+  throw new Error(`questionnaire : 45 écrans sans écran de vérification (dernier : ${dernier})`);
 }
 
 try {
+  reinitialiser();
   await nav.taille(1280, 900);
 
   // Élève de 3e : tableau de bord
   await connecter('DEMO-3E-0001', '/espace-apprenant');
   await nav.attendre(contient('Moyenne générale'));
-  r.verifier('Fatou : tableau de bord', await nav.evaluer(`${texte('main h1')} === 'Mon espace' && ${contient('Dossier de démonstration')} && ${contient('13,2')}`), await nav.evaluer(`${texte('main h1 + p')}`));
+  // Le titre du bandeau est la salutation (elle tourne selon l'heure et la 1re visite) ; « Mon espace »
+  // est l'œil-de-biche au-dessus, « Dossier de démonstration » la note du cadre.
+  r.verifier(
+    'Fatou : tableau de bord',
+    await nav.evaluer(`${texte('main h1')}.includes('Fatou') && ${texte('main p')} === 'Mon espace' && ${contient('Dossier de démonstration')} && ${contient('13,2')}`),
+    await nav.evaluer(`${texte('main h1')}`),
+  );
   // Identité, classe, département et NIP dans l'en-tête uniquement (plus de carte « Profil » qui les répétait)
   r.verifier(
     'En-tête avec le département, NIP affiché une seule fois',
     await nav.evaluer(`${texte('main h1 + p')}.includes('Littoral') && document.querySelector('main').textContent.split('DEMO-3E-0001').length === 2`),
   );
-  await nav.attendre(contient('Saisir mes vœux'));
-  r.verifier('Invitation à saisir ses vœux', true);
+  // Vœux + mises de côté remis à vide : la 1re piste calculée ayant été effacée avec elles, le bandeau
+  // « Votre prochaine étape » pointe sur les pistes, pas encore sur le cœur du catalogue.
+  await nav.attendre(contient('Votre prochaine étape'));
+  const prochaineEtape =
+    "[...document.querySelectorAll('main p')].find((p) => p.textContent.trim() === 'Votre prochaine étape')?.nextElementSibling?.textContent ?? ''";
+  r.verifier(
+    'Prochaine étape : le dossier vide propose de calculer ses premières pistes',
+    await nav.evaluer(`${prochaineEtape} === 'Tes premières pistes'`),
+    await nav.evaluer(prochaineEtape),
+  );
   await nav.capture(`${OUT}/b2-tableau-de-bord.png`);
 
   // Saisie des vœux en 3 étapes : 2 choix de spécialité classés + 1 établissement (fiche unique d'inscription)
@@ -128,55 +190,51 @@ try {
   await nav.capture(`${OUT}/b2-terminale.png`);
   await deconnecter();
 
-  // Adama (4e) : questionnaire de découverte, du blocage à sa levée. Sans compte après une
-  // réinitialisation : sa 1re identification prend sa date de naissance comme mot de passe (comme
-  // dans tests/reinitialiser-demo.sh et le seed de démonstration). Le mur affiche un message de
-  // blocage explicite (avec un bouton vers le questionnaire) au lieu de rediriger automatiquement —
-  // sur le tableau de bord comme sur le catalogue (décisions du 18/09 puis du 19/09).
+  // Adama (4e) : le parcours sans mur. Le compte n'existe qu'après sa 1re identification (sa date de
+  // naissance sert de mot de passe fictif) et son dossier n'a pas de questionnaire. Depuis la
+  // suppression de MurDecouverte (7db4cf4), plus aucune page n'est bloquée : le tableau de bord et le
+  // catalogue restent ouverts, l'invitation à se faire connaître remplace le message de blocage.
   await connecter('DEMO-4E-0001', '/espace-apprenant', '2012-07-08');
-  await nav.attendre(contient("Cette fonctionnalité n'est pas encore accessible"));
-  r.verifier('Mur dès la connexion : message de blocage sur le tableau de bord, pas de redirection automatique', true);
+  await nav.attendre(contient('Ton profil de découverte'));
+  r.verifier(
+    'Sans questionnaire : tableau de bord ouvert, invitation au lieu du blocage',
+    await nav.evaluer(`${contient('Commencer le questionnaire')} && !${contient("Cette fonctionnalité n'est pas encore accessible")}`),
+  );
   await nav.capture(`${OUT}/b2-decouverte-bloque.png`, false);
 
   await nav.aller(`${BASE}/catalogue`);
-  await nav.attendre(contient("Cette fonctionnalité n'est pas encore accessible"));
+  // Le filtre de niveau s'écrit dans l'adresse après la lecture du palier : on l'attend ici plutôt que
+  // de tester l'URL dès l'apparition des cartes, qui ne dépend pas de ce filtre.
+  await nav.attendre("location.pathname === '/catalogue' && location.search.includes('niveau=APRES_BEPC') && document.querySelectorAll('main article').length > 0");
   r.verifier(
-    'Le mur bloque aussi le catalogue (message explicite, pas de redirection) tant que le questionnaire n’est pas rempli',
+    'Le catalogue reste consultable avant le questionnaire, filtré sur le niveau du palier (4e → après le BEPC)',
     await nav.evaluer("location.pathname === '/catalogue'"),
+    await nav.evaluer('location.search'),
   );
   await nav.capture(`${OUT}/b2-decouverte-catalogue-bloque.png`, false);
 
-  await nav.cliquerTexte('Aller au questionnaire de découverte', 'a');
-  await nav.attendre("location.pathname === '/espace-apprenant/decouverte'");
-  await nav.attendre(contient('Étape 1 sur 5'));
+  await nav.aller(`${BASE}/espace-apprenant/decouverte`);
+  await nav.attendre(contient('Apprenons à mieux te connaître'));
   await nav.capture(`${OUT}/b2-decouverte-etape1.png`, false);
 
-  // Étapes 1 et 2 : test RIASEC (18 questions chacune), répondu à « 4 - Assez » partout
-  await repondreQuestionsVisibles(4);
-  await nav.cliquerTexte('Suivant', 'button');
-  await nav.attendre(contient('Étape 2 sur 5'));
-  await repondreQuestionsVisibles(4);
-  await nav.cliquerTexte('Suivant', 'button');
-  await nav.attendre(contient('Étape 3 sur 5'));
-
-  // Étape 3 : métier envisagé, le reste aux valeurs par défaut
-  await nav.saisir('#metier-envisage', 'Mécanicien automobile');
-  await nav.cliquerTexte('Suivant', 'button');
-  await nav.attendre(contient('Étape 4 sur 5'));
-
-  await nav.cliquerTexte('Suivant', 'button');
-  await nav.attendre(contient('Étape 5 sur 5'));
-
+  await parcourirQuestionnaire();
   await nav.cliquerTexte('Enregistrer mes réponses', 'button');
-  await nav.attendre(contient('Réponses enregistrées'));
-  r.verifier('Questionnaire de découverte enregistré', true);
+  // 1er remplissage : la page bascule sur l'écran de confirmation (lecture du profil) plutôt que sur
+  // l'alerte « Réponses enregistrées » réservée aux modifications d'un profil déjà enregistré.
+  await nav.attendre(contient('Merci, ton profil est prêt'));
+  r.verifier(
+    'Questionnaire enregistré : confirmation avec la lecture du profil',
+    await nav.evaluer(`${contient('Profil enregistré')} && ${contient('Tendances principales')}`),
+  );
   await nav.capture(`${OUT}/b2-decouverte-enregistre.png`, false);
 
-  await nav.cliquerTexte('Voir mes pistes', 'a');
-  await nav.attendre("location.pathname === '/espace-apprenant/recommandations' && document.querySelectorAll('main ol > li').length > 0");
+  await nav.cliquerTexte('Accéder à mon tableau de bord', 'button');
+  await nav.attendre("location.pathname === '/espace-apprenant'");
+  await nav.aller(`${BASE}/espace-apprenant/recommandations`);
+  await nav.attendre("document.querySelectorAll('main ol > li').length > 0");
   r.verifier(
     'Pistes débloquées après le questionnaire : le critère intérêt a des données, plus jamais l’invitation à le remplir',
-    await nav.evaluer(`!${contient('Remplis le questionnaire de découverte')}`),
+    await nav.evaluer(`!${contient('Pas encore de recommandation')}`),
     await nav.evaluer("[...document.querySelectorAll('main ol > li h3')].map((h) => h.textContent).join(' | ')"),
   );
   await nav.capture(`${OUT}/b2-decouverte-pistes.png`);
@@ -185,6 +243,7 @@ try {
   r.verifier('Scénario interrompu', false, e.message);
   await nav.capture(`${OUT}/b2-echec.png`).catch(() => {});
 } finally {
+  reinitialiser();
   if (nav.erreursConsole.length) console.log('Erreurs console :', nav.erreursConsole.slice(0, 6));
   console.log(`RÉSULTAT : ${r.bilan}`);
   await nav.fermer();
