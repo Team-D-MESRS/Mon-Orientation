@@ -8,7 +8,7 @@ export function NavInformations() {
   const pathname = usePathname();
   return (
     <nav aria-label="Pages d'information" className="print:hidden">
-      <ul className="flex flex-wrap lg:flex-col gap-2v lg:sticky lg:top-24">
+      <ul className="flex flex-wrap lg:flex-col gap-1v lg:sticky lg:top-28">
         {PAGES_INFORMATION.map(({ href, label }) => {
           const actif = pathname === href;
           return (
@@ -16,10 +16,8 @@ export function NavInformations() {
               <Link
                 href={href}
                 aria-current={actif ? 'page' : undefined}
-                className={`block px-3v py-2v rounded-bj-sm text-sm font-medium transition-colors ${
-                  actif
-                    ? 'bg-primary text-text-on-primary'
-                    : 'bg-surface border border-border text-text-secondary hover:border-primary hover:text-text'
+                className={`block px-4v py-2v rounded-full text-sm font-medium transition-colors ${
+                  actif ? 'bg-primary text-text-on-primary' : 'text-text hover:bg-surface-sunken'
                 }`}
               >
                 {label}
