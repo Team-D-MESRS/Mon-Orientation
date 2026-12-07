@@ -51,7 +51,7 @@ async function choisirEtablissement(libelle) {
   await nav.cliquerTexte(libelle, 'fieldset label');
   await nav.cliquerTexte('Enregistrer et continuer', 'button');
 }
-// Le questionnaire se parcourt désormais un écran par question (18 échelles RIASEC puis les choix) :
+// Le questionnaire se parcourt un écran par question (24 échelles RIASEC puis 7 écrans de choix, soit 31) :
 // à chaque écran, on répond — « 4 – Un peu » sur une échelle, le premier choix sinon — puis on avance.
 async function repondreEcranCourant() {
   if (await nav.evaluer("!!document.querySelector('#metier-envisage')")) {
@@ -66,7 +66,7 @@ async function repondreEcranCourant() {
     const boutons = [...(zone?.querySelectorAll('button') ?? [])];
     if (!boutons.length) return 'libre';
     const echelle = boutons.find((b) => b.textContent.trim().startsWith('4'));
-    (echelle ?? boutons.find((b) => b.getAttribute('aria-pressed') !== 'true') ?? boutons[0]).click();
+    (echelle ?? boutons.find((b) => b.getAttribute('aria-checked') !== 'true') ?? boutons[0]).click();
     return 'choix';
   })()`);
 }
@@ -76,6 +76,23 @@ const patienter = (ms) => new Promise((res) => setTimeout(res, ms));
 async function parcourirQuestionnaire() {
   await nav.cliquerTexte('Commencer', 'main button');
   await nav.attendre("!!document.querySelector('main h3')");
+  // Le groupe d'échelles doit être un vrai radiogroup : nommé par sa question, enfants en role=radio,
+  // un seul arrêt de tabulation (les flèches font le reste). Chacune de ces trois choses manquait avant
+  // que le rôle soit annoncé sur de simples boutons `aria-pressed`.
+  const semantique = await nav.evaluer(`(() => {
+    const g = document.querySelector('[role=radiogroup]');
+    const o = [...(g?.children ?? [])];
+    return {
+      nomme: !!g && document.getElementById(g.getAttribute('aria-labelledby'))?.textContent === document.querySelector('main h3')?.textContent,
+      radios: o.length > 0 && o.every((e) => e.getAttribute('role') === 'radio' && e.hasAttribute('aria-checked')),
+      unArret: o.filter((e) => e.tabIndex === 0).length === 1,
+    };
+  })()`);
+  r.verifier(
+    'Questionnaire : échelles en radios nommées, avec un seul arrêt de tabulation',
+    semantique.nomme && semantique.radios && semantique.unArret,
+    JSON.stringify(semantique),
+  );
   let dernier = '';
   for (let i = 0; i < 45; i += 1) {
     await repondreEcranCourant();
