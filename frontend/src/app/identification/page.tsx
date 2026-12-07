@@ -49,9 +49,7 @@ export default function IdentificationPage() {
       <div className="bj-container max-w-md w-full">
         <div className="bj-card p-8v">
           <div className="text-center mb-8v">
-            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-text-on-primary font-bold text-xl mx-auto mb-4v">
-              MO
-            </div>
+            <span className="mo-logo-mark mx-auto mb-4v !w-14 !h-14 !rounded-2xl !text-lg" aria-hidden="true">MO</span>
             <h1 className="text-2xl font-bold">S&apos;identifier</h1>
             <p className="text-sm text-text-secondary mt-2v">
               Avec les identifiants que tu utilises déjà sur EducMaster. Il n&apos;y a pas de compte à créer.
