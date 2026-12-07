@@ -1134,7 +1134,9 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
 .mo-domain-body p { margin: 8px 0 0; color: var(--mo-muted); font-size: 13px; line-height: 1.55; }
 .mo-domain-meta { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; color: var(--mo-muted); font-size: 12px; font-weight: 600; }
 .mo-domain-meta span + span { padding-left: 8px; border-left: 1px solid var(--mo-line); color: var(--mo-green-deep); }
-.mo-domain-compact { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+/* minmax(0, 1fr) : avec 1fr seul, la piste refuse de descendre sous le min-content du libellé
+   (nowrap) et les quatre colonnes dépassent les 1200 px du conteneur — défilement horizontal. */
+.mo-domain-compact { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
 .mo-domain-compact a { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 14px 10px 10px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-card); transition: transform 180ms ease, box-shadow 180ms ease; }
 .mo-domain-compact a:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
 .mo-compact-icon { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: var(--mo-mint); color: var(--mo-green-deep); }
@@ -1226,7 +1228,7 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
    -------------------------------------------------------------------------- */
 @media (max-width: 1100px) {
   .mo-domain-featured, .mo-domain-loading { grid-template-columns: repeat(2, 1fr); }
-  .mo-domain-compact { grid-template-columns: repeat(3, 1fr); }
+  .mo-domain-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mo-process-grid { grid-template-columns: 1fr; gap: 40px; }
   .mo-guido-grid { gap: 48px; }
 }
@@ -1262,7 +1264,7 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
   .mo-tm-slide[data-pos='2'] { --w: 0px; margin: 0; opacity: 0; }
   .mo-section { padding: 76px 0; }
   .mo-section-tight { padding-top: 32px; }
-  .mo-domain-featured, .mo-domain-loading, .mo-domain-compact { grid-template-columns: 1fr; }
+  .mo-domain-featured, .mo-domain-loading, .mo-domain-compact { grid-template-columns: minmax(0, 1fr); }
   .mo-process-panel { padding: 48px 20px; border-radius: 30px; }
   .mo-step-list { grid-template-columns: 1fr; }
   .mo-step-list li { min-height: 0; }
@@ -1807,11 +1809,13 @@ main nav[aria-label="Pages d'information"] { padding: 10px; }
   .mo-section-heading p, .mo-guido-copy > p { font-size: 15px; }
   .mo-hero-actions { flex-direction: column; gap: 12px; }
   .mo-search button { padding: 0 18px; }
-  .mo-domain-compact { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mo-domain-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .mo-domain-compact a { min-height: 56px; padding: 8px 12px 8px 8px; }
   .mo-domain-compact a > svg { display: none; }
   .mo-compact-icon { width: 36px; height: 36px; }
-  .mo-domain-compact strong { font-size: 13px; }
+  /* Deux colonnes à 390 px font ~175 px par pastille : les libellés longs ne tiennent pas sur une
+     ligne. Sans ce retour à la ligne, l'ellipse (1144) rognerait le nom du domaine. */
+  .mo-domain-compact strong { white-space: normal; font-size: 13px; }
   .mo-guido-grid { gap: 32px; }
   .mo-guido-copy .mo-button { width: 100%; }
   .mo-final h2 { font-size: clamp(28px, 8vw, 36px); }
