@@ -2172,3 +2172,53 @@ main nav[aria-label="Pages d'information"] { padding: 10px; }
 .mo-bac-voie .mo-series-grid a { background: #fff; }
 .mo-bac-voie .mo-series-grid a:hover { background: var(--flat-vert); color: #fff; }
 
+/* ---- Étapes : grandes icônes en médaillon ---- */
+.mo-step-card { padding: 26px; }
+.mo-step-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.mo-step-icone { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--flat-vert-clair); color: var(--flat-vert); }
+.mo-step-num { padding: 6px 12px; border-radius: 999px; background: #F3F6F4; color: var(--flat-encre); font-size: 12px; font-weight: 600; }
+.mo-step-list h3 { margin-top: 22px; font-size: 22px; }
+.mo-step-list p { font-size: 14.5px; }
+
+@media (max-width: 860px) {
+  .mo-bac-parcours { grid-template-columns: 1fr; }
+  .mo-bac-ou { justify-self: center; }
+}
+@media (max-width: 767px) {
+  .mo-bac-panel { padding: 22px; border-radius: 30px; }
+  .mo-bac-entete { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .mo-bac-medaillon { width: 76px; height: 76px; }
+  .mo-bac-medaillon svg { width: 36px; height: 36px; }
+  .mo-bac-voie .mo-series-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* « ou » et icônes de parcours plus présents */
+.mo-bac-ou { width: 76px; height: 76px; background: var(--flat-vert); color: #fff; font-size: 22px; font-weight: 700; letter-spacing: -.01em; box-shadow: 0 0 0 8px #fff, var(--shadow-card); }
+.mo-bac-parcours { gap: 20px; }
+.mo-bac-voie-icone { width: 68px; height: 68px; }
+@media (max-width: 860px) { .mo-bac-ou { width: 64px; height: 64px; font-size: 19px; } }
+
+/* Repères : retour à la disposition icône à gauche + texte, icônes centrées dans leur cercle */
+.mo-proof-strip .mo-repere { flex-direction: row; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 28px; }
+.mo-proof-strip .mo-repere > .mo-repere-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--flat-vert);
+  color: #fff;
+  line-height: 0;
+}
+.mo-proof-strip .mo-repere > .mo-repere-icone svg { display: block; }
+.mo-proof-strip .mo-repere > .mo-repere-texte { display: flex; flex-direction: column; gap: 3px; min-width: 0; margin: 0; }
+.mo-proof-strip .mo-repere-texte strong { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.mo-proof-strip .mo-repere-texte small { color: var(--mo-muted); font-size: 13px; line-height: 1.4; }
+
+/* Respiration entre les trois profils et le bloc BEPC / bac */
+.mo-bac-panel { margin-top: 56px; }
+@media (max-width: 767px) { .mo-bac-panel { margin-top: 36px; } }
+
