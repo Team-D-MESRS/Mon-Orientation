@@ -1877,3 +1877,39 @@ main nav[aria-label="Pages d'information"] { border-radius: 30px; }
 .mo-tm-carte { border-radius: 32px; }
 .mo-tm-photo { border-radius: 24px; }
 
+/* Bulles de discussion plus douces */
+.bubble-user, .mo-bubble-user { border-radius: 22px 22px 8px 22px; }
+.bubble-assistant, .mo-bubble-bot { border-radius: 22px 22px 22px 8px; }
+
+/* Alertes, encadrés et listes : arrondis généreux, pas de bordure dure */
+[role='note'], [role='alert'], [role='status'].rounded-bj-sm { border-radius: 20px; }
+
+@media (max-width: 860px) {
+  .mo-proof-strip { gap: 10px; }
+  .mo-proof-strip div { padding: 16px; border-radius: 24px; }
+}
+@media (max-width: 767px) {
+  .mo-nav-bar { padding: 0 6px 0 8px; }
+  .mo-search { border-radius: 30px; padding: 8px 8px 8px 18px; }
+  .mo-process-panel, .mo-final, .mo-chat-scene { border-radius: 34px; }
+  .mo-tm-slide[data-pos='1'] .mo-tm-carte { border-radius: 999px; }
+  .mo-tm-slide[data-pos='1'] .mo-tm-photo { border-radius: 999px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bj-btn:active, .mo-button:active, .mo-search button:active, .mo-card-link:active, .mo-cta-decouverte:active,
+  .mo-tm-fleche:active, .mo-series-grid a:active, .bj-header .nav-link:active, .bj-icon-btn:active,
+  .mo-profile-card:active, .mo-domain-card:active, .mo-domain-compact a:active, .bj-card-hoverable:active { transform: none; }
+}
+
+/* Logo rond : le tricolore devient une petite capsule à côté de « République du Bénin » */
+.mo-logo-mark::after { display: none; }
+.mo-logo-sub { display: inline-flex; align-items: center; gap: 6px; }
+.mo-logo-sub::before {
+  content: '';
+  width: 16px;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #008751 33.3%, #FCD116 33.3% 66.6%, #E8112D 66.6%);
+}
+.mo-nav-bar { background: rgba(255, 255, 255, .92); }
+
