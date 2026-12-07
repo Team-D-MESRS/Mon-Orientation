@@ -1783,3 +1783,47 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
   .bj-subheader h1 { color: inherit !important; }
 }
 
+/* ==========================================================================
+   Formes pures et ressenti « natif » (26/11/2026)
+   Capsules pour tout ce qui se touche (boutons, champs, navigation, puces),
+   cercles pour les icônes, rayons concentriques pour les cartes (rayon
+   extérieur = rayon intérieur + cadre). Aucun filet ni angle vif. Retour
+   tactile discret à l'appui, comme une application mobile.
+   ========================================================================== */
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Appui : léger enfoncement sur tout ce qui est interactif */
+a, button, summary, [role='button'], label[for] { touch-action: manipulation; }
+.bj-btn, .mo-button, .mo-search button, .mo-card-link, .mo-cta-decouverte, .mo-tm-fleche,
+.mo-series-grid a, .bj-header .nav-link, .bj-icon-btn, .mo-domain-compact a, .mo-profile-card,
+.mo-domain-card, .bj-subheader nav[aria-label='Espace apprenant'] a {
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease, box-shadow 220ms ease, color 200ms ease, border-color 200ms ease;
+}
+.bj-btn:active:not(:disabled), .mo-button:active, .mo-search button:active, .mo-card-link:active,
+.mo-cta-decouverte:active, .mo-tm-fleche:active, .mo-series-grid a:active, .bj-header .nav-link:active,
+.bj-icon-btn:active:not(:disabled), .bj-subheader nav[aria-label='Espace apprenant'] a:active {
+  transform: scale(.96);
+}
+.mo-profile-card:active, .mo-domain-card:active, .mo-domain-compact a:active, .bj-card-hoverable:active { transform: scale(.985); }
+
+/* Capsules */
+.bj-btn, .bj-btn-sm, .bj-btn-lg, .mo-button, .mo-search button, .mo-card-link, .mo-cta-decouverte,
+.mo-hero-actions .bj-btn, .bj-header .nav-link, .mo-tm-tags span, .mo-chat-chips span,
+.bj-subheader nav[aria-label='Espace apprenant'] a, main nav[aria-label="Pages d'information"] a,
+.mo-filiere-cover span, .mo-series-grid a, .mo-series-skeleton { border-radius: 999px; }
+.bj-btn { padding-left: 22px; padding-right: 22px; }
+.bj-icon-btn, .mo-tm-fleche, .mo-logo-mark, .mo-domain-icon, .mo-domain-arrow, .mo-compact-icon,
+.mo-trust-icon, .mo-step-number, .mo-guido-avatar { border-radius: 50%; }
+.mo-profile-top > span { border-radius: 999px; }
+
+/* Champs : capsule pour une ligne, grands arrondis pour le texte long */
+.bj-container input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']),
+.bj-container select,
+.mo-container input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']),
+.mo-container select { border-radius: 999px; padding-left: 18px; padding-right: 18px; }
+.bj-container select, .mo-container select { padding-right: 40px; }
+.bj-container textarea, .mo-container textarea { border-radius: 22px; padding: 14px 18px; }
+input[type='checkbox'] { border-radius: 6px; }
+.bj-container .relative > input[type='search'], .bj-container .relative > input#recherche { padding-left: 44px; }
+
