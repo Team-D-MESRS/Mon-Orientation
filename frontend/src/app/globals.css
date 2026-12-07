@@ -1009,3 +1009,88 @@ main details[open] > summary {
     transform: none;
   }
 }
+/* ==========================================================================
+   Mon Orientation — langage visuel « Aurora » (refonte du 26/11/2026)
+   --------------------------------------------------------------------------
+   Inspiré d'une section témoignages de type SaaS : grands dégradés doux et
+   granuleux (vert émeraude → bleu → corail → soleil), barre de navigation
+   blanche flottante, cartes « cadre blanc » à grands rayons, photos insérées
+   dans leur cadre. Tout est aux couleurs de la plateforme (vert, soleil, ocre,
+   bleu, rouge du drapeau en touche). Couche purement visuelle : routes, états
+   API et sémantique d'accessibilité inchangés.
+   ========================================================================== */
+
+:root {
+  --color-background: #F7F5EF;
+  --color-surface-sunken: #EEF5F1;
+  --color-primary: #08805C;
+  --color-primary-strong: #065F45;
+  --color-primary-soft: #E2F3EB;
+  --color-text: #0F2A33;
+  --color-text-secondary: #1E3A40;
+  --color-text-muted: #2A464C;
+  --color-border: #E4E7E2;
+  --color-border-strong: #CBD3CE;
+
+  --radius-sm: 16px;
+  --radius-md: 22px;
+  --radius-lg: 28px;
+  --radius-card: 28px;
+  --shadow-card: 0 1px 2px rgba(15, 42, 51, .04), 0 10px 30px -14px rgba(15, 42, 51, .18);
+  --shadow-card-hover: 0 2px 4px rgba(15, 42, 51, .05), 0 22px 44px -16px rgba(15, 42, 51, .26);
+  --shadow-popover: 0 24px 60px -18px rgba(15, 42, 51, .32);
+
+  --mo-ink: #0F2A33;
+  --mo-muted: #1E3A40;
+  --mo-green: #08805C;
+  --mo-green-deep: #065F45;
+  --mo-mint: #E2F3EB;
+  --mo-sun: #F9CC70;
+  --mo-coral: #EE8A6A;
+  --mo-blue: #1B6B93;
+  --mo-line: #E4E7E2;
+  --mo-frame: 8px;
+  --header-h: 80px;
+
+  --font-sans: 'Poppins', system-ui, sans-serif;
+  --font-serif: 'Poppins', system-ui, sans-serif;
+
+  /* Grain : bruit fractal en SVG, superposé en lumière douce sur tous les dégradés. */
+  --mo-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Dégradés aux couleurs du drapeau (vert, jaune, rouge adoucis), volontairement unis et flous :
+     un fond calme d'institution, pas un motif. Les « taches » sont floutées par filter: blur (::before). */
+  --mo-aurora-base: linear-gradient(180deg, #0A6E4C 0%, #1D8A62 16%, #6DB38E 36%, #C9D9B8 52%, #F4DCC6 66%, #FBEEDB 82%, #F7F5EF 100%);
+  --mo-aurora-blobs:
+    radial-gradient(38% 26% at 12% 4%, #055A3D 0%, rgba(5, 90, 61, 0) 100%),
+    radial-gradient(30% 22% at 86% 10%, #0E7A57 0%, rgba(14, 122, 87, 0) 100%),
+    radial-gradient(30% 24% at 92% 50%, rgba(238, 120, 132, .85) 0%, rgba(238, 120, 132, 0) 100%),
+    radial-gradient(26% 20% at 74% 64%, rgba(246, 168, 160, .7) 0%, rgba(246, 168, 160, 0) 100%),
+    radial-gradient(34% 22% at 8% 70%, rgba(252, 209, 22, .5) 0%, rgba(252, 209, 22, 0) 100%),
+    radial-gradient(40% 20% at 40% 84%, rgba(253, 226, 150, .8) 0%, rgba(253, 226, 150, 0) 100%);
+
+  --mo-aurora-deep-base: linear-gradient(170deg, #075C40 0%, #0B7A55 50%, #17865F 100%);
+  --mo-aurora-deep-blobs:
+    radial-gradient(45% 60% at 96% 96%, rgba(238, 120, 132, .75) 0%, rgba(238, 120, 132, 0) 100%),
+    radial-gradient(40% 55% at 6% 104%, rgba(252, 209, 22, .5) 0%, rgba(252, 209, 22, 0) 100%),
+    radial-gradient(50% 60% at 20% 0%, #04533A 0%, rgba(4, 83, 58, 0) 100%);
+  --mo-aurora-deep: var(--mo-aurora-deep-blobs), var(--mo-aurora-deep-base);
+
+  /* Variante pastel (fond des pages intérieures, texte encre). */
+  --mo-aurora-soft:
+    radial-gradient(40% 70% at 4% 0%, #C4E6D3 0%, rgba(196, 230, 211, 0) 100%),
+    radial-gradient(36% 60% at 96% 10%, #F8D5D2 0%, rgba(248, 213, 210, 0) 100%),
+    radial-gradient(40% 60% at 60% 80%, #FBE7B4 0%, rgba(251, 231, 180, 0) 100%),
+    linear-gradient(180deg, #E3F1E8 0%, #F7F5EF 100%);
+}
+
+html { scroll-padding-top: calc(var(--header-h) + 16px); }
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
