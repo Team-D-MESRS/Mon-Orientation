@@ -1117,8 +1117,6 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
 .mo-bac-panel h2 svg { color: var(--mo-green); }
 .mo-bac-question { margin: 14px 0 4px; font-size: 13px; font-weight: 700; }
 .mo-bac-help { margin: 0 0 12px; color: var(--mo-muted); font-size: 13px; line-height: 1.5; }
-.mo-bac-link { display: inline-flex; align-items: center; gap: 6px; color: var(--mo-green-deep); font-size: 13px; font-weight: 700; }
-.mo-bac-divider { display: none; }
 .mo-series-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .mo-series-grid a { display: block; padding: 11px 4px; border: 1px solid var(--mo-line); border-radius: 12px; background: #FAFBF9; color: var(--mo-ink); text-align: center; font-size: 13px; font-weight: 700; transition: all 160ms ease; }
 .mo-series-grid a:hover { border-color: var(--mo-green); background: var(--mo-mint); color: var(--mo-green-deep); transform: translateY(-2px); }
