@@ -1695,3 +1695,21 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
 .mo-final p { max-width: 520px; margin: 16px auto 0; color: #fff; font-size: 16px; line-height: 1.6; }
 .mo-final-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
 
+/* --------------------------------------------------------------------------
+   Catalogue et fiches
+   -------------------------------------------------------------------------- */
+.mo-filiere-card { padding: 8px; border-radius: 28px; }
+.mo-filiere-card > .p-6v { padding: 18px 14px 14px; }
+.mo-filiere-card > .border-t { margin: 0 -8px -8px; padding-left: 22px; padding-right: 14px; border-radius: 0 0 28px 28px; background: #FAFBF9; }
+.mo-filiere-cover { position: relative; height: 150px; overflow: hidden; border-radius: 21px; background: var(--mo-mint); }
+.mo-filiere-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; transition: transform 500ms ease; }
+.mo-filiere-card:hover .mo-filiere-cover img { transform: scale(1.05); }
+.mo-filiere-cover-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 42, 51, 0) 40%, rgba(15, 42, 51, .55)); }
+.mo-filiere-cover span { position: absolute; left: 14px; bottom: 12px; padding: 6px 9px; border-radius: 9px; background: rgba(255, 255, 255, .94); color: var(--mo-ink); font: 700 11px/1 var(--font-sans); }
+.mo-filiere-detail-cover { position: relative; overflow: hidden; height: 240px; padding: 8px; border-radius: 30px; background: #fff; box-shadow: var(--shadow-card); }
+.mo-filiere-detail-cover img { width: 100%; height: 100%; border-radius: 23px; object-fit: cover; object-position: center 42%; }
+.mo-filiere-detail-cover::after { content: ''; position: absolute; inset: 8px; border-radius: 23px; background: linear-gradient(90deg, rgba(10, 40, 45, .78), rgba(10, 40, 45, .05) 70%); }
+.mo-filiere-detail-cover > div { position: absolute; z-index: 1; left: 32px; bottom: 30px; display: grid; gap: 6px; color: #fff; }
+.mo-filiere-detail-cover span { font: 700 11px/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.mo-filiere-detail-cover strong { font: 700 20px/1.2 var(--font-sans); }
+
