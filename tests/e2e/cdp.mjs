@@ -83,7 +83,9 @@ export async function lancerNavigateur() {
       await evaluer(`(() => { const el = document.querySelector(${JSON.stringify(selecteur)}); if (!el) throw new Error('introuvable : ' + ${JSON.stringify(selecteur)}); el.click(); return true; })()`);
     },
     async cliquerTexte(texte, selecteur = 'button, a, label') {
-      await evaluer(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selecteur)})].find((e) => e.textContent.includes(${JSON.stringify(texte)})); if (!el) throw new Error('texte introuvable : ' + ${JSON.stringify(texte)}); el.click(); return true; })()`);
+      // On cherche le nom accessible, pas seulement textContent : un bouton d'icône (retirer une
+      // colonne du comparateur) n'a aucun texte mais un aria-label, et c'est par ce nom qu'on le clique.
+      await evaluer(`(() => { const nom = (e) => e.textContent + ' ' + (e.getAttribute('aria-label') ?? '') + ' ' + (e.getAttribute('title') ?? ''); const el = [...document.querySelectorAll(${JSON.stringify(selecteur)})].find((e) => nom(e).includes(${JSON.stringify(texte)})); if (!el) throw new Error('texte introuvable : ' + ${JSON.stringify(texte)}); el.click(); return true; })()`);
     },
     async capture(fichier, pleinePage = true) {
       const params = { format: 'png' };
