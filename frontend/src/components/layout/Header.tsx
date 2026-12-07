@@ -61,15 +61,13 @@ export function Header() {
 
   return (
     <header className="bj-header sticky top-0 z-50 print:hidden">
-      <div className="bj-container">
-        <div className="flex items-center justify-between h-16">
+      <div className="mo-nav-bar">
+        <div className="flex items-center justify-between h-16 gap-3v">
           <Link href="/" className="flex items-center gap-3v shrink-0">
-            <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-text-on-primary font-bold text-sm shrink-0">
-              MO
-            </div>
-            <div className="hidden sm:block">
-              <div className="font-serif font-bold text-base leading-tight">Mon Orientation</div>
-              <div className="text-xs text-text-secondary">République du Bénin</div>
+            <span className="mo-logo-mark" aria-hidden="true">MO</span>
+            <div className="min-w-0">
+              <div className="mo-logo-name">Mon Orientation</div>
+              <div className="mo-logo-sub">République du Bénin</div>
             </div>
           </Link>
 
@@ -79,7 +77,7 @@ export function Header() {
               en filet de sécurité, mais la vraie correction est de faire tenir la ligne). */}
           <nav
             aria-label="Navigation principale"
-            className={`${seuilDesktopEtroit ? 'hidden lg:flex' : 'hidden md:flex'} items-center gap-3v lg:gap-6v`}
+            className={`${seuilDesktopEtroit ? 'hidden lg:flex' : 'hidden md:flex'} items-center gap-1v`}
           >
             {liens.map((l) => {
               const actif = estLienActif(pathname, l.href);
@@ -88,7 +86,7 @@ export function Header() {
                   key={l.href}
                   href={l.href}
                   aria-current={actif ? 'page' : undefined}
-                  className={`nav-link text-sm font-medium whitespace-nowrap transition-colors ${actif ? 'text-primary font-semibold' : 'hover:text-primary'}`}
+                  className="nav-link text-sm whitespace-nowrap"
                 >
                   {l.label}
                 </Link>
