@@ -2044,3 +2044,46 @@ main nav[aria-label="Pages d'information"] { border-radius: 30px; }
   .mo-proof-strip { grid-template-columns: 1fr; }
 }
 
+/* ==========================================================================
+   Couleurs pleines, aucune transparence (26/11/2026, retour utilisateur)
+   ========================================================================== */
+/* Drapeau du Bénin au vrai format : 3:2, bande verte verticale (2/5) côté hampe,
+   jaune en haut et rouge en bas sur les 3/5 restants. */
+.mo-logo-sub::before {
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, #008751 0 40%, transparent 40% 100%),
+    linear-gradient(180deg, #FCD116 0 50%, #E8112D 50% 100%);
+  box-shadow: 0 0 0 1px rgba(15, 42, 51, .08);
+}
+
+.mo-button-glass { background: #fff; border: 0; color: var(--flat-encre); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mo-button-glass:hover { background: #F1F4F2; }
+.mo-nav-bar { background: #fff; }
+.bj-subheader [role='note'] { background: #fff; }
+.bj-subheader nav[aria-label='Espace apprenant'] a { background: #0E7D59; border: 0; color: #fff; }
+.bj-subheader nav[aria-label='Espace apprenant'] a:hover { background: #12906A; border: 0; }
+.bj-subheader nav[aria-label='Espace apprenant'] a[aria-current='page'] { background: #fff; color: var(--flat-vert); }
+.mo-profile-top > span { background: #fff; color: var(--flat-encre); }
+.mo-profile-vert .mo-profile-top > span { color: var(--flat-vert); }
+.mo-profile-nuit .mo-profile-top > span { color: var(--flat-rouge); }
+.mo-profile-sable .mo-profile-top > span { background: var(--flat-encre); color: #fff; }
+.mo-domain-icon { background: #fff; }
+.mo-filiere-cover span { background: #fff; }
+.mo-tm-fleche { background: #fff; }
+
+/* Repères : cartes arrondies (pas des capsules) pour garder le texte sur une ligne */
+.mo-proof-strip .mo-repere { border-radius: 26px; padding: 16px; }
+.mo-proof-strip .mo-repere strong { white-space: nowrap; }
+
+/* Jaune des aplats un peu moins vif (le drapeau garde le jaune officiel #FCD116). */
+:root { --flat-jaune: #F3D466; --flat-jaune-clair: #FBF1CC; }
+.mo-logo-mark { background: var(--flat-vert); }
+
+/* Titres : interlignage cohérent même quand une classe Tailwind text-* impose le sien. */
+main :is(h1, h2) { line-height: 1.12 !important; }
+main :is(h3) { line-height: 1.2 !important; }
+main nav[aria-label="Pages d'information"] { padding: 10px; }
+
