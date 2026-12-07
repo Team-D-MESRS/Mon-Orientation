@@ -1958,3 +1958,89 @@ main nav[aria-label="Pages d'information"] { border-radius: 30px; }
 .mo-kicker { padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--flat-vert); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .mo-hero-kicker { margin: 0 0 14px; color: #fff; font: 600 12px/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
 
+/* ---- Barre de navigation : blanche, nette ---- */
+.mo-nav-bar { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 2px rgba(15, 42, 51, .06), 0 8px 24px -14px rgba(15, 42, 51, .3); }
+
+/* ---- Repères : icône en pastille pleine + texte ---- */
+.mo-proof-strip { gap: 12px; }
+.mo-proof-strip .mo-repere { flex-direction: row; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 999px; background: #fff; box-shadow: var(--shadow-card); }
+.mo-repere-icone { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; }
+.mo-repere-vert .mo-repere-icone { background: var(--flat-vert); color: #fff; }
+.mo-repere-jaune .mo-repere-icone { background: var(--flat-jaune); color: var(--flat-encre); }
+.mo-repere-rouge .mo-repere-icone { background: var(--flat-rouge); color: #fff; }
+.mo-repere-encre .mo-repere-icone { background: var(--flat-encre); color: #fff; }
+.mo-repere-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mo-proof-strip .mo-repere strong { font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; }
+.mo-proof-strip .mo-repere span span, .mo-repere-texte > span { color: var(--mo-muted); font-size: 12.5px; }
+.mo-proof-strip .mo-repere span { display: block; }
+.mo-proof-strip .mo-repere-icone { display: grid; }
+
+/* ---- Profils : cartes pleines, sans cadre ni dégradé ---- */
+.mo-profile-card { padding: 0; background: none; box-shadow: none; border-radius: 32px; }
+.mo-profile-inner { border-radius: 32px; min-height: 320px; padding: 26px; }
+.mo-profile-vert .mo-profile-inner { background: var(--flat-vert); }
+.mo-profile-nuit .mo-profile-inner { background: var(--flat-rouge); }
+.mo-profile-sable .mo-profile-inner { background: var(--flat-jaune); color: var(--flat-encre); }
+.mo-profile-top > span { background: rgba(255, 255, 255, .2); }
+.mo-profile-sable .mo-profile-top > span { background: rgba(15, 42, 51, .1); }
+.mo-profile-label, .mo-profile-card p { opacity: 1; }
+.mo-profile-sable .mo-card-link { background: var(--flat-encre); color: #fff; }
+
+/* ---- « Un chemin simple » : panneau vert uni, cartes nettes ---- */
+.mo-process-panel { background: var(--flat-vert); color: #fff; }
+.mo-step-list { gap: 14px; }
+.mo-step-list li { min-height: 0; padding: 0; border: 0; border-radius: 28px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mo-step-card { height: 100%; padding: 24px; border-radius: 28px; }
+.mo-step-number { width: 40px; height: 40px; background: var(--flat-jaune); color: var(--flat-encre); font-size: 14px; }
+.mo-step-list h3 { margin-top: 20px; font-size: 21px; font-weight: 600; }
+.mo-step-list h3 svg { color: var(--flat-vert); }
+.mo-process-intro .mo-cta-decouverte { padding: 15px 22px; background: #fff; color: var(--flat-encre); font-weight: 600; }
+.mo-process-intro .mo-cta-decouverte:hover { background: #F1F4F2; }
+.mo-process-intro h2 { margin-top: 0; }
+
+/* ---- Guido : scène en aplat jaune pâle ---- */
+.mo-chat-scene { background: var(--flat-jaune-clair); }
+.mo-chat-card { box-shadow: var(--shadow-card-hover); }
+
+/* ---- Engagements : cartes blanches, pastille pleine ---- */
+.mo-trust-card { padding: 0; }
+.mo-trust-body { padding: 28px 26px 26px; }
+.mo-trust-icon { width: 52px; height: 52px; margin-bottom: 22px; }
+.mo-trust-vert .mo-trust-icon { background: var(--flat-vert); color: #fff; }
+.mo-trust-corail .mo-trust-icon { background: var(--flat-jaune); color: var(--flat-encre); }
+.mo-trust-bleu .mo-trust-icon { background: var(--flat-rouge); color: #fff; }
+.mo-trust-card h3 { font-weight: 600; }
+.mo-trust-card a { width: fit-content; margin-top: auto; padding: 11px 18px; border-radius: 999px; background: #E9EFEB; color: var(--flat-encre); font-weight: 600; }
+.mo-trust-card a:hover { background: #DCE5DF; }
+.mo-trust-card p { margin-bottom: 22px; }
+
+/* ---- Appel final : aplat jaune soleil ---- */
+.mo-final { background: var(--flat-jaune); color: var(--flat-encre); }
+.mo-final::before, .mo-final::after { display: none; }
+.mo-final h2 { color: var(--flat-encre); }
+.mo-final p { color: var(--flat-encre); }
+
+/* ---- Bandeau des espaces connectés : vert uni ---- */
+.bj-subheader { background: var(--flat-vert); }
+.bj-subheader::after { display: none; }
+.bj-subheader nav[aria-label='Espace apprenant'] a { background: rgba(255, 255, 255, .14); border-color: transparent; }
+.bj-subheader nav[aria-label='Espace apprenant'] a[aria-current='page'] { box-shadow: none; }
+
+/* ---- Pied de page : encre unie ---- */
+.mo-footer { background: var(--flat-encre); }
+.mo-footer::after { display: none; }
+
+/* ---- Domaines et catalogue : ombres neutres, icônes en aplat ---- */
+.mo-domain-icon { background: #fff; color: var(--flat-vert); }
+.mo-domain-arrow { background: var(--flat-vert); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mo-compact-icon { background: var(--flat-vert-clair); color: var(--flat-vert); }
+.mo-series-grid a { border: 0; background: #EEF2EF; }
+.mo-series-grid a:hover { background: var(--flat-vert); color: #fff; transform: none; }
+
+@media (max-width: 1100px) {
+  .mo-proof-strip { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .mo-proof-strip { grid-template-columns: 1fr; }
+}
+
