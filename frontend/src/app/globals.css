@@ -1094,3 +1094,26 @@ body {
   position: relative;
 }
 
+/* Fond pastel granuleux en haut de chaque page intérieure (masqué par le héros sur l'accueil). */
+body::before,
+body::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto 0;
+  height: 620px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+}
+body::before { background: var(--mo-aurora-soft); }
+body::after { background-image: var(--mo-grain); background-size: 240px; opacity: .32; mix-blend-mode: soft-light; }
+body > * { position: relative; z-index: 1; }
+body > header { z-index: 50; }
+main { background: transparent; padding-top: 28px; }
+/* Largeurs utilitaires écrasées par .bj-container (déclaré après les utilitaires Tailwind). */
+.bj-container.max-w-md { max-width: 28rem; }
+.bj-container.max-w-2xl { max-width: 42rem; }
+.bj-container.max-w-3xl { max-width: 48rem; }
+.bj-container.max-w-4xl { max-width: 56rem; }
+
