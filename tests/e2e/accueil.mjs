@@ -44,7 +44,8 @@ const defiler = () =>
 const tousApparus = "document.querySelectorAll('[data-apparition]:not([data-apparu])').length === 0";
 // data-apparu est posé au début de l'animation : attendre la fin des transitions (délai le plus long + durée) avant une capture
 const finAnimations = () => nav.evaluer('new Promise((r) => setTimeout(() => r(true), 2000))');
-const opaciteDomaine = "getComputedStyle(document.querySelector('main a[href=\"/catalogue?domaine=NUMERIQUE\"]').closest('li')).opacity";
+const opaciteDomaine =
+  "getComputedStyle(document.querySelector('main a[href=\"/catalogue?domaine=NUMERIQUE\"]').closest('[data-apparition]')).opacity";
 
 try {
   await nav.taille(1280, 900);
