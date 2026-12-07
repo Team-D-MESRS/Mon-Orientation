@@ -1913,3 +1913,48 @@ main nav[aria-label="Pages d'information"] { border-radius: 30px; }
 }
 .mo-nav-bar { background: rgba(255, 255, 255, .92); }
 
+/* ==========================================================================
+   Aplats et boutons purs (26/11/2026, retour utilisateur)
+   - Le dégradé flou ne reste que sur le héros de l'accueil (et le fond pastel
+     des pages). Ailleurs : couleurs pleines et plates du drapeau.
+   - Boutons : capsules pleines, sans contour, sans lueur colorée (pas de néon).
+   - Ombres : neutres et discrètes uniquement.
+   ========================================================================== */
+:root {
+  --flat-vert: #0A6B4B;
+  --flat-vert-clair: #E3F1EA;
+  --flat-jaune: #FCD116;
+  --flat-jaune-clair: #FFF6D1;
+  --flat-rouge: #C42332;
+  --flat-rouge-clair: #FBE4E6;
+  --flat-encre: #0F2A33;
+  --shadow-card: 0 1px 2px rgba(15, 42, 51, .05), 0 6px 20px -10px rgba(15, 42, 51, .14);
+  --shadow-card-hover: 0 2px 4px rgba(15, 42, 51, .06), 0 14px 30px -14px rgba(15, 42, 51, .2);
+}
+
+/* ---- Boutons purs (toute la plateforme) ---- */
+.bj-btn, .mo-button { border: 0 !important; box-shadow: none !important; font-weight: 600; }
+.bj-btn-primary, .mo-button-primary { background: var(--flat-vert); color: #fff; }
+.bj-btn-primary:hover, .mo-button-primary:hover { background: #08583D; }
+.bj-btn-secondary { background: #E9EFEB; color: var(--flat-encre); }
+.bj-btn-secondary:hover { background: #DCE5DF; }
+.bj-btn-ghost { background: transparent; color: var(--flat-encre); }
+.bj-btn-ghost:hover { background: #EEF2EF; }
+.bj-btn-danger { background: var(--flat-rouge-clair); color: #9E1B27; }
+.bj-btn-danger:hover { background: #F7D3D7; }
+.mo-button-ink { background: var(--flat-encre); color: #fff; }
+.mo-button-ink:hover { background: #1B3D47; }
+.mo-button-light { background: #fff; color: var(--flat-encre); }
+.mo-button-light:hover { background: #F1F4F2; }
+.bj-btn-primary:hover, .mo-button:hover { transform: none; }
+.bj-icon-btn-secondary { border: 0; background: #E9EFEB; color: var(--flat-encre); }
+.bj-icon-btn-primary { background: var(--flat-vert); }
+.mo-search { box-shadow: var(--shadow-card); }
+.mo-search button { background: var(--flat-vert); }
+.mo-search button:hover { background: #08583D; }
+.mo-tm-fleche { border: 0; background: #fff; box-shadow: var(--shadow-card); }
+
+/* ---- Sur-titres : texte simple, plus de puces vitrées ---- */
+.mo-kicker { padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--flat-vert); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mo-hero-kicker { margin: 0 0 14px; color: #fff; font: 600 12px/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
+
