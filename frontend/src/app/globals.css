@@ -1674,3 +1674,24 @@ main nav[aria-label="Pages d'information"] a[aria-current='page'] { box-shadow: 
 .mo-chat-chips span { padding: 7px 11px; border: 1px solid #D5E3DC; border-radius: 10px; background: #fff; color: var(--mo-green-deep); font-size: 12px; font-weight: 600; }
 .mo-chat-card figcaption { margin-top: 14px; color: var(--mo-muted); text-align: center; font-size: 12px; }
 
+/* Engagements */
+.mo-trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 52px 0 0; padding: 0; list-style: none; }
+.mo-trust-card { display: flex; flex-direction: column; height: 100%; padding: 8px; border-radius: 28px; background: #fff; box-shadow: var(--shadow-card); }
+.mo-trust-head { position: relative; isolation: isolate; overflow: hidden; height: 110px; padding: 18px; border-radius: 21px; }
+.mo-trust-vert .mo-trust-head { background: radial-gradient(80% 120% at 100% 100%, rgba(252, 209, 22, .4), rgba(252, 209, 22, 0)), linear-gradient(140deg, #075C40, #1E9A6C); }
+.mo-trust-corail .mo-trust-head { background: radial-gradient(80% 120% at 100% 100%, rgba(240, 140, 120, .45), rgba(240, 140, 120, 0)), linear-gradient(140deg, #FCE08A, #F8C95A); }
+.mo-trust-bleu .mo-trust-head { background: radial-gradient(80% 120% at 100% 100%, rgba(252, 209, 22, .3), rgba(252, 209, 22, 0)), linear-gradient(140deg, #A3202E, #D9505C); }
+.mo-trust-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #fff; color: var(--mo-green-deep); }
+.mo-trust-body { flex: 1; display: flex; flex-direction: column; padding: 18px 14px 12px; }
+.mo-trust-card h3 { margin: 0; font-size: 21px; line-height: 1.12; }
+.mo-trust-card p { margin: 10px 0 0; color: var(--mo-muted); font-size: 14px; line-height: 1.6; }
+.mo-trust-card a { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 18px; color: var(--mo-green-deep); font-size: 13px; font-weight: 700; }
+.mo-help-line { margin: 40px 0 0; color: var(--mo-muted); font-size: 14px; text-align: center; }
+.mo-help-line a { color: var(--mo-green-deep); font-weight: 700; }
+
+/* Appel final */
+.mo-final { padding: 88px 32px; border-radius: 40px; text-align: center; background: var(--mo-aurora-deep); }
+.mo-final h2 { margin: 0 auto; max-width: 720px; color: #fff; font-size: clamp(34px, 4.4vw, 56px); line-height: 1.04; }
+.mo-final p { max-width: 520px; margin: 16px auto 0; color: #fff; font-size: 16px; line-height: 1.6; }
+.mo-final-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
+
