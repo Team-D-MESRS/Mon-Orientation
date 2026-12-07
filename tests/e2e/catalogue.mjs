@@ -28,23 +28,40 @@ const contient = (t) => `document.body.textContent.includes(${JSON.stringify(t)}
 const trouvees = (n) => `${n} filière${n > 1 ? 's' : ''} trouvée${n > 1 ? 's' : ''}`;
 const nbCartes = "document.querySelectorAll('main article').length";
 const barre = "document.querySelector('[aria-label=\"Comparateur de formations\"]')";
-const favorisDuTableauDeBord = "document.querySelectorAll('section[aria-labelledby=\"titre-favoris\"] ul li').length";
+// Le compteur du tableau de bord n'est plus une liste <li> mais une tuile StatCard dont le lien résume
+// la métrique dans son nom accessible : « Formations sauvegardées : 3 ».
+const favorisDuTableauDeBord =
+  "[...document.querySelectorAll('a[aria-label]')].find((a) => a.getAttribute('aria-label').startsWith('Formations sauvegardées : '))?.getAttribute('aria-label').split(': ')[1]";
 // En émulation mobile, un contenu trop large élargit la fenêtre (innerWidth > 390) : on compare à la largeur de l'écran
 const sansDebordement = (largeur) => `innerWidth === ${largeur} && document.documentElement.scrollWidth <= ${largeur}`;
 const js = JSON.stringify;
 
 /** Clique le bouton (texte ou nom accessible) de la carte dont le texte contient `carte`. */
+const nomAccessible = (bouton) => `((b.getAttribute('aria-label') ?? '') + ' ' + (b.getAttribute('title') ?? '') + ' ' + b.textContent)`;
 const cliquerDansCarte = (carte, bouton) =>
   nav.evaluer(`(() => {
     const c = [...document.querySelectorAll('main article')].find((a) => a.textContent.includes(${js(carte)}));
     if (!c) throw new Error('carte introuvable : ' + ${js(carte)});
-    const b = [...c.querySelectorAll('button')].find((b) => b.textContent.includes(${js(bouton)}));
+    const b = [...c.querySelectorAll('button')].find((b) => ${nomAccessible('b')}.includes(${js(bouton)}));
     if (!b) throw new Error('bouton introuvable : ' + ${js(bouton)});
     b.click();
     return true;
   })()`);
+// « Comparer » est un bouton à libellé visible avec aria-pressed ; le cœur des fiches du catalogue est
+// une IconButton sans texte, dont l'état se lit dans l'aria-label (« Mettre … » / « Retirer … »).
 const etatDansCarte = (carte, bouton) =>
-  `[...document.querySelectorAll('main article')].find((a) => a.textContent.includes(${js(carte)}))?.querySelector('button[aria-pressed]' + ${js(bouton === 'cœur' ? '[title]' : ':not([title])')})?.getAttribute('aria-pressed')`;
+  `(() => { const fiche = [...document.querySelectorAll('main article')].find((a) => a.textContent.includes(${js(carte)})); const b = [...(fiche?.querySelectorAll('button[aria-pressed]') ?? [])].find((e) => e.textContent.toLowerCase().includes(${js(bouton)}.toLowerCase())); return b?.getAttribute('aria-pressed'); })()`;
+const boutonFavori = (carte) =>
+  `(() => { const fiche = [...document.querySelectorAll('main article')].find((a) => a.textContent.includes(${js(carte)})); return [...(fiche?.querySelectorAll('button') ?? [])].find((b) => ${nomAccessible('b')}.includes('favoris')); })()`;
+const etatFavori = (carte) =>
+  `(() => { const b = ${boutonFavori(carte)}; if (!b) return null; return b.getAttribute('aria-pressed') !== null ? b.getAttribute('aria-pressed') === 'true' : (b.getAttribute('aria-label') ?? '').startsWith('Retirer'); })()`;
+// Le nom accessible du cœur cite la formation entre « Mettre » et « en favoris » : le libellé n'est
+// jamais contigu, cliquer par texte le manquerait. Le cœur reste désactivé tant que le magasin de
+// favoris n'a pas récupéré la liste du compte — on attend ce chargement avant de cliquer.
+const cliquerFavori = async (carte) => {
+  await nav.attendre(`${boutonFavori(carte)} && !${boutonFavori(carte)}.disabled`);
+  await nav.evaluer(`(() => { const b = ${boutonFavori(carte)}; if (!b) throw new Error('cœur introuvable : ' + ${js(carte)}); b.click(); return true; })()`);
+};
 
 async function connecter(identifiant) {
   await nav.aller(`${BASE}/identification`);
@@ -130,8 +147,10 @@ try {
   await nav.cliquerTexte('Comparer →', `[aria-label="Comparateur de formations"] a`);
   await nav.attendre("location.pathname === '/catalogue/comparer' && document.querySelectorAll('main thead th').length === 4");
   r.verifier(
-    'Tableau : 3 colonnes, 15 critères dont les quotas officiels',
-    await nav.evaluer(`document.querySelectorAll('main tbody tr').length === 15 && ${contient('Places avec bourse')} && ${contient('Matières du classement')}`),
+    'Tableau : 3 colonnes, 14 critères groupés dont les quotas officiels',
+    // 14 lignes de critère + 5 inter-titres de groupe = 19 <tr> ; compter les tr seuls confondait
+    // les deux et l'attente de 15 ne correspondait plus au tableau groupé par thème.
+    await nav.evaluer(`document.querySelectorAll('main tbody tr > th[scope="row"]').length === 14 && document.querySelectorAll('main tbody tr > th[scope="colgroup"]').length === 5 && ${contient('Places avec bourse')} && ${contient('Matières du classement')}`),
   );
   r.verifier(
     'Partage WhatsApp : le message contient le lien de la comparaison',
@@ -215,9 +234,17 @@ try {
 
   // ── Élève de Terminale D : formations mises de côté
   await connecter('DEMO-TLE-0001');
-  await nav.attendre(contient('Aucune pour l’instant'));
-  r.verifier('Koffi : aucune formation mise de côté au départ', true);
+  // La salutation du bandeau tourne selon l'heure (« Bienvenue » à la première visite de l'appareil,
+  // « Bonjour / Bon après-midi / Bonsoir » ensuite) : on attend le prénom, pas sa forme.
+  await nav.attendre("document.querySelector('main h1')?.textContent.includes('Koffi')");
+  await nav.attendre(`${favorisDuTableauDeBord} !== undefined`);
+  r.verifier(
+    'Koffi : aucune formation mise de côté au départ',
+    await nav.evaluer(`${favorisDuTableauDeBord} === '0'`),
+  );
 
+  // Le filtre de profil ne se pose qu'à la première ouverture « nue » du catalogue : placer cette
+  // étape avant toute URL filtrée, sinon la page est déjà montée et l'effet ne se rejoue pas.
   await nav.aller(`${BASE}/catalogue`);
   await nav.attendre(`location.search.includes('domaine=SANTE') && ${contient('Tout afficher')}`);
   r.verifier('Élève avec profil : catalogue filtré par défaut sur son domaine dominant', true);
@@ -231,22 +258,22 @@ try {
   r.verifier('Raccourci « Que faire avec mon bac D ? »', true);
   await nav.aller(`${BASE}/catalogue?serie=D&domaine=SANTE`);
   await nav.attendre(`${contient('Médecine générale')} && !!document.querySelector('main article button[title]:not([disabled])')`);
-  await cliquerDansCarte('Médecine générale', 'Mettre en favoris');
-  await cliquerDansCarte('Pharmacie', 'Mettre en favoris');
-  await nav.attendre(`${etatDansCarte('Médecine générale', 'cœur')} === 'true' && ${etatDansCarte('Pharmacie', 'cœur')} === 'true'`);
+  await cliquerFavori('Médecine générale');
+  await cliquerFavori('Pharmacie');
+  await nav.attendre(`${etatFavori('Médecine générale')} === true && ${etatFavori('Pharmacie')} === true`);
   // Fiche après le BEPC mise de côté par un élève de Terminale : elle doit être signalée hors niveau
   // sur la page des vœux. La série C ne convient plus, les bacs généraux étant masqués du catalogue.
   await nav.aller(`${BASE}/catalogue?q=${encodeURIComponent('série F3')}`);
   await nav.attendre(`${contient('Baccalauréat série F3')} && !!document.querySelector('main article button[title]:not([disabled])')`);
-  await cliquerDansCarte('Baccalauréat série F3', 'Mettre en favoris');
-  await nav.attendre(`${etatDansCarte('Baccalauréat série F3', 'cœur')} === 'true'`);
+  await cliquerFavori('Baccalauréat série F3');
+  await nav.attendre(`${etatFavori('Baccalauréat série F3')} === true`);
   await nav.aller(`${BASE}/catalogue?serie=D&domaine=SANTE`);
-  await nav.attendre(`${etatDansCarte('Médecine générale', 'cœur')} === 'true'`);
+  await nav.attendre(`${etatFavori('Médecine générale')} === true`);
   r.verifier('Cœurs enregistrés côté serveur (retrouvés après rechargement)', true);
   await nav.capture(`${OUT}/c6-catalogue-eleve.png`, false);
 
   await nav.aller(`${BASE}/espace-apprenant`);
-  await nav.attendre(`${favorisDuTableauDeBord} === 3`);
+  await nav.attendre(`${favorisDuTableauDeBord} === '3'`);
   r.verifier('Tableau de bord : 3 formations mises de côté', true);
 
   await nav.aller(`${BASE}/espace-apprenant/preferences`);
@@ -267,18 +294,25 @@ try {
   r.verifier('Vœux : recherche sans accent et par métier (« pharmacien » → Pharmacie)', true);
 
   await nav.aller(`${BASE}/catalogue/${await idDe('UNIV-FSS-MEDECINE')}`);
-  await nav.attendre("document.querySelector('main button[aria-pressed][title]:not([disabled])')?.getAttribute('aria-pressed') === 'true'");
+  // Sans le sélecteur large, « Comparer » (aria-pressed + title aussi) était le premier bouton trouvé.
+  const coeurFiche = "document.querySelector('main button[aria-pressed][title*=favoris]:not([disabled])')";
+  await nav.attendre(`${coeurFiche}?.getAttribute('aria-pressed') === 'true'`);
   await nav.cliquerTexte('Mettre en favoris', 'main button');
-  await nav.attendre("document.querySelector('main button[aria-pressed][title]').getAttribute('aria-pressed') === 'false'");
+  await nav.attendre(`${coeurFiche}.getAttribute('aria-pressed') === 'false'`);
   await nav.aller(`${BASE}/espace-apprenant`);
-  await nav.attendre(`${favorisDuTableauDeBord} === 2`);
+  await nav.attendre(`${favorisDuTableauDeBord} === '2'`);
   r.verifier('Retirée depuis la fiche : plus que 2 sur le tableau de bord', true);
   await deconnecter();
 
   // ── Parent : consultation
   await connecter('parent.demo@monorientation.bj');
-  await nav.attendre(contient("Fatou n'a pas encore mis de formation de côté"));
-  r.verifier('Parent : section « Formations mises de côté » de Fatou', true);
+  // L'appel à l'action du vide se dit à la 3e personne : c'est l'enfant qui met de côté, le compte parent
+  // n'a pas de cœur actif dans le catalogue.
+  await nav.attendre(`${contient('Des formations à garder de côté')} && ${contient('Fatou peut mettre de côté')}`);
+  r.verifier(
+    'Parent : section « Des formations à garder de côté », adressée à Fatou',
+    await nav.evaluer(`${favorisDuTableauDeBord} === '0' && ${contient('Explorer le catalogue')}`),
+  );
   await deconnecter();
 
   // ── Mobile
