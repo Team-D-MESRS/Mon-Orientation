@@ -306,6 +306,13 @@ try {
 
   // ── Parent : consultation
   await connecter('parent.demo@monorientation.bj');
+  // La carte « Des formations à garder de côté » n'est proposée qu'après celle des pistes : il faut donc
+  // que Fatou en ait. Le seed lui en donne, mais `tests/api/parcours-eleve.sh` vide `recommandations` à
+  // chaque passe — le scénario dépendait en silence de ce qui avait tourné avant lui. Les pistes sont
+  // donc calculées ici, par la page elle-même, qui en a le droit pour son enfant.
+  await nav.aller(`${BASE}/espace-apprenant/recommandations`);
+  await nav.attendre("document.querySelectorAll('main a[href^=\"/catalogue/\"]').length > 0");
+  await nav.aller(`${BASE}/espace-apprenant`);
   // L'appel à l'action du vide se dit à la 3e personne : c'est l'enfant qui met de côté, le compte parent
   // n'a pas de cœur actif dans le catalogue.
   await nav.attendre(`${contient('Des formations à garder de côté')} && ${contient('Fatou peut mettre de côté')}`);
