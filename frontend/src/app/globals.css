@@ -580,7 +580,6 @@ html[data-animations] [data-apparition][data-apparu] {
   --mo-coral: #EE8A6A;
   --mo-blue: #1B6B93;
   --mo-line: #E4E7E2;
-  --mo-frame: 8px;
   --header-h: 80px;
 
   --font-sans: 'Poppins', system-ui, sans-serif;
@@ -693,15 +692,6 @@ main { background: transparent; padding-top: 28px; }
   text-transform: uppercase;
 }
 .mo-kicker-light { color: #fff; }
-
-/* Carte « cadre blanc » : surface blanche épaisse, grands rayons, ombre diffuse. */
-.mo-frame {
-  padding: var(--mo-frame);
-  border-radius: 28px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 42, 51, .05), 0 18px 50px -20px rgba(15, 42, 51, .35);
-}
-.mo-frame-inner { border-radius: 20px; overflow: hidden; }
 
 .mo-button {
   display: inline-flex;
