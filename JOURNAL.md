@@ -6,6 +6,18 @@
 
 ## État actuel
 
+### Mise à jour du 07/12/2026 (2) — les dépendances passent à l'inventaire, et deux affirmations tombent
+
+- **Demande** : « règles les dépendances », sans toucher aux fichiers laissés hors dépôt. Périmètre : `npm audit` des deux applications, correctifs applicables, et une trace écrite de ce qui reste.
+- **Fait** : quatre commits, chacun vérifiable indépendamment.
+  - `build(backend)` — `npm audit fix` dans les plages majeures : 35 avis → 32 (20 en production). `@nestjs/common` 10.4.15 → 10.4.22, `debug`, `cross-spawn`, `@tokenizer/*`.
+  - `build(frontend)` — `follow-redirects` 1.16.1 → 1.16.3 et `axios` derrière : 15 avis → 13. Six lignes de lockfile.
+  - `build(frontend)` — retrait de `next-pwa@5.6.0`. Déclaré en `dependencies` de production, jamais importé, absent de `next.config.js`, sans manifeste ni service worker dans `public/`. Il amenait **370 paquets** (chaîne webpack/workbox) et dix des treize avis, dont les trois hautes `workbox-build` → `rollup-plugin-terser` → `serialize-javascript` (RCE). Front : 13 → **3** avis, 519 → 149 paquets audités.
+  - `fix(tests)` — `cdp.mjs` écrivait `/usr/bin/google-chrome` en dur. Sous Windows, sans `CHROME`, chaque suite mourait sur un `spawn ENOENT` de trois cents lignes. Le harnais cherche maintenant l'exécutable par plateforme (chemin absolu exigé), surcharge `CHROME` vérifiée sur disque, et distingue trois échecs : mauvais chemin, navigateur absent, port déjà pris.
+- **`docs/securite-dependances.md` (nouveau)** — le seul endroit qui remet les trois applications en perspective : ce qui est corrigé, ce qui reste, et le vrai motif pour chacun. `.gitignore` a eu droit à une exception nommée : la règle `docs/*` avalait le fichier sans un mot, et il a fallu `git status` pour s'en apercevoir.
+- **Deux affirmations corrigées avant commit, parce que vérifiées** : (1) `next-pwa` n'était pas « seulement au build » — c'était une dépendance de production morte ; (2) `minio` n'a pas de correctif en 7.x mineur — `minio@8.0.7` *est* la dernière publication et la plage affectée `>=7.0.30` couvre toute la lignée. Ajout au passage : `file-type`, épinglé en dur par `@nestjs/common`, affecté de 13.0.0 à 21.3.1, donc zéro issue npm — et c'est lui qui valide les MIME des visuels uploadés.
+- **Vérifié** : `nest build` propre ; les cinq suites d'API enchaînées sur le backend reconstruit — 261 assertions, 0 échec ; `npx tsc --noEmit` et `npm run build` (24 pages prérendues) ; `accueil.mjs` 14/0 et `connexion.mjs` 10/0 sur le serveur redémarré, et encore 10/0 sans `CHROME` pour valider l'auto-détection.
+- **Reste** : 35 avis (32 backend dont 20 en production, 3 frontend), tous soit derrière un saut de majeure (Next 14 → 16, NestJS 10 → 12), soit chez l'éditeur (`minio`, `file-type`). Rien de poussé : 74 commits sur `main` local.
 ### Mise à jour du 07/12/2026 — la couche « Aurora » entre dans le dépôt, découpée et revérifiée
 
 - **Demande** : le lot de refonte visuelle « Aurora » (dégradé flou à grain, barre de navigation blanche flottante, cartes à cadre blanc, carrousel d’avis en coverflow, Poppins partout, vert seul couleur de marque) existait dans une archive hors dépôt. L’intégrer ici, en vrai travail découpé en commits chacun défendable à l’oral — pas une commits-phare « refonte complète » d’un bloc.
