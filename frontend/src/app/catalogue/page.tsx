@@ -81,8 +81,9 @@ function Catalogue() {
   const [maSerie, setMaSerie] = useState<string | null>(null);
   const [monPalier, setMonPalier] = useState<Palier | null>(null);
   const role = useAuthStore((s) => s.user?.role);
+  const compte = useAuthStore((s) => (s.pret ? s.user?.id ?? null : undefined));
   const { erreur: erreurFavoris } = useFavoris();
-  const { statut: statutMur, decouverte, nip: nipMur } = useDecouverteStore();
+  const { statut: statutMur, decouverte, nip: nipMur, charger } = useDecouverteStore();
   const [filtreProfilActif, setFiltreProfilActif] = useState(false);
   const decisionProfilPrise = useRef(false);
   const decisionNiveauPrise = useRef(false);
@@ -172,6 +173,15 @@ function Catalogue() {
     modifier({ niveau: niveauDuPalier(monPalier) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role, monPalier]);
+
+  // Le magasin du mur n'est plus rempli depuis la suppression du garde-fou MurDecouverte (7db4cf4) :
+  // sans cet appel, statutMur reste « inactif » sur le catalogue et le filtre par défaut sur le domaine
+  // dominant ne se déclenche pour personne. `compte` vaut undefined tant que la session n'est pas relue.
+  useEffect(() => {
+    if (compte === undefined) return;
+    if ((role === 'APPRENANT' || role === 'PARENT') && compte) void charger(compte);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compte]);
 
   // Filtre par défaut sur le domaine dominant du profil de découverte : une fois par dossier et par
   // session de navigateur, et seulement si la page s'ouvre sans aucun filtre déjà choisi (sinon une
