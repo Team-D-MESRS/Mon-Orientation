@@ -1827,3 +1827,53 @@ a, button, summary, [role='button'], label[for] { touch-action: manipulation; }
 input[type='checkbox'] { border-radius: 6px; }
 .bj-container .relative > input[type='search'], .bj-container .relative > input#recherche { padding-left: 44px; }
 
+/* Recherche de l'accueil : capsule pure, bouton capsule concentrique */
+.mo-search { border-radius: 999px; padding: 6px 6px 6px 22px; border: 0; box-shadow: 0 1px 2px rgba(15, 42, 51, .05), 0 16px 40px -18px rgba(15, 42, 51, .3); }
+.mo-search:focus-within { box-shadow: 0 0 0 4px rgba(8, 128, 92, .16), 0 16px 40px -18px rgba(15, 42, 51, .3); }
+.mo-search button { height: 50px; padding: 0 24px; }
+
+/* Barre de navigation : capsule de verre flottante */
+.mo-nav-bar {
+  border-radius: 999px;
+  padding: 0 8px 0 10px;
+  background: rgba(255, 255, 255, .82);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .6) inset, 0 1px 2px rgba(15, 42, 51, .06), 0 14px 36px -18px rgba(15, 42, 51, .4);
+}
+.mo-logo-mark { width: 44px; height: 44px; }
+.bj-header .nav-link { padding: 9px 16px; }
+#menu-mobile { border-top: 0 !important; padding: 4px 8px 16px; }
+#menu-mobile a { border-radius: 999px !important; }
+@media (max-width: 1023px) {
+  /* Menu mobile ouvert : la capsule devient une carte arrondie */
+  .mo-nav-bar:has(#menu-mobile) { border-radius: 28px; }
+}
+
+/* Mot-clé en puce arrondie */
+.mo-kicker { padding: 7px 14px; border-radius: 999px; background: var(--mo-mint); color: var(--mo-green-deep); letter-spacing: .14em; }
+.mo-kicker-light { background: rgba(255, 255, 255, .16); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+
+/* Repères : quatre cartes séparées, sans filets */
+.mo-proof-strip { gap: 14px; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.mo-proof-strip div { padding: 20px 22px; border-radius: 28px; background: #fff; box-shadow: var(--shadow-card); }
+.mo-proof-strip div + div { box-shadow: var(--shadow-card); }
+.mo-proof-strip div:nth-child(3) { box-shadow: var(--shadow-card); }
+
+/* Cartes : rayons concentriques (cadre 8 px) */
+.bj-card { border-radius: 28px; border-color: transparent; }
+.mo-profile-card, .mo-domain-card, .mo-trust-card, .mo-chat-card, .mo-filiere-card, .mo-filiere-detail-cover { border-radius: 32px; }
+.mo-profile-inner, .mo-domain-image, .mo-trust-head, .mo-chat-inner, .mo-filiere-cover { border-radius: 24px; }
+.mo-filiere-detail-cover img, .mo-filiere-detail-cover::after { border-radius: 24px; }
+.mo-filiere-card > .border-t { border-radius: 0 0 32px 32px; border-top-color: transparent; }
+.mo-domain-compact a { border-radius: 999px; padding-right: 18px; }
+.mo-bac-panel { border-radius: 32px; }
+.mo-step-list li { border-radius: 32px; }
+.mo-step-card { border-radius: 24px; }
+.mo-process-panel, .mo-final, .mo-chat-scene { border-radius: 44px; }
+.bj-subheader { border-radius: 36px; }
+.mo-footer { border-radius: 40px; }
+main nav[aria-label="Pages d'information"] { border-radius: 30px; }
+.mo-tm-carte { border-radius: 32px; }
+.mo-tm-photo { border-radius: 24px; }
+
