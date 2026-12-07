@@ -1,22 +1,55 @@
 // Pilotage minimal de Chrome headless via le protocole DevTools (WebSocket natif de Node 22), sans dépendance.
-// Navigateur : variable CHROME (par défaut /usr/bin/google-chrome).
+// Navigateur : variable CHROME, sinon les emplacements connus du système (Windows, macOS, Linux).
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 
 const PORT = 9333;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** L'exécutable du navigateur. Un message lisible vaut mieux qu'un ENOENT noyé dans la suite. */
+function choisirNavigateur() {
+  const declare = process.env.CHROME;
+  if (declare) {
+    return { chemin: existsSync(declare) ? declare : null, motif: `CHROME pointe vers « ${declare} », qui n'existe pas` };
+  }
+  const candidats =
+    process.platform === 'win32'
+      ? [
+          join(process.env.PROGRAMFILES ?? 'C:\\Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+          join(process.env['PROGRAMFILES(X86)'] ?? 'C:\\Program Files (x86)', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+          join(process.env.LOCALAPPDATA ?? '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+          join(process.env['PROGRAMFILES(X86)'] ?? 'C:\\Program Files (x86)', 'Chromium', 'Application', 'chrome.exe'),
+        ]
+      : process.platform === 'darwin'
+        ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium']
+        : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/snap/bin/chromium'];
+  return { chemin: candidats.find((c) => isAbsolute(c) && existsSync(c)) ?? null, motif: `aucun navigateur trouvé parmi ${candidats.join(', ')}` };
+}
+
+const NAVIGATEUR = choisirNavigateur();
+
 export async function lancerNavigateur() {
+  if (!NAVIGATEUR.chemin) {
+    throw new Error(`Chrome introuvable (${NAVIGATEUR.motif}). Définir la variable d'environnement CHROME.`);
+  }
   const dossierProfil = mkdtempSync(join(tmpdir(), 'mo-e2e-'));
-  const chrome = spawn(process.env.CHROME ?? '/usr/bin/google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dossierProfil}`, 'about:blank'], { stdio: 'ignore' });
+  const chrome = spawn(NAVIGATEUR.chemin, ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dossierProfil}`, 'about:blank'], { stdio: 'ignore' });
+  // Un spawn qui échoue émet un « error » asynchrone : sans écouteur, Node le remonte en plantage brut.
+  let echecSpawn = null;
+  chrome.once('error', (e) => { echecSpawn = e; });
   let cibles = [];
   for (let i = 0; i < 60 && !cibles.find((c) => c.type === 'page'); i++) {
     try { cibles = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); } catch { /* pas encore prêt */ }
     await pause(200);
   }
-  const ws = new WebSocket(cibles.find((c) => c.type === 'page').webSocketDebuggerUrl);
+  const onglet = cibles.find((c) => c.type === 'page');
+  if (!onglet) {
+    chrome.kill();
+    throw new Error(`Chrome (${NAVIGATEUR.chemin}) n'a pas ouvert d'onglet sur le port ${PORT}${echecSpawn ? ` : ${echecSpawn.message}` : ' — une autre instance tourne peut-être déjà'}.`);
+  }
+  const ws = new WebSocket(onglet.webSocketDebuggerUrl);
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
 
   let id = 0;

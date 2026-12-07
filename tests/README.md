@@ -6,7 +6,7 @@ Scripts de vérification contre l'application **lancée en local** (`./start.sh`
 
 1. `./start.sh` en cours (API sur :8080, front sur :3000, PostgreSQL dans le conteneur `mo-postgres`)
 2. Données de démonstration : `cd backend && npm run prisma:seed:demo`
-3. Pour les tests navigateur : Google Chrome (variable `CHROME` pour un autre chemin) et Node 22
+3. Pour les tests navigateur : Google Chrome et Node 22. Le harnais cherche l'exécutable aux emplacements usuels (Windows, macOS, Linux) ; `CHROME` sert à forcer un autre chemin, et son contenu est vérifié avant de lancer le navigateur
 4. `responsive.mjs` et `connexion.mjs` se connectent aussi en tant qu'administrateur (`admin@monorientation.bj` / `admin123` en dev) : si ce compte n'existe pas encore dans la base, lancer aussi `cd backend && npm run prisma:seed` (upsert, sans danger à rejouer — recrée aussi tout le référentiel de filières si absent)
 
 ## Lancer
@@ -33,7 +33,7 @@ Lancer `reinitialiser-demo.sh` avant `parcours-eleve.mjs` : ce test saisit les v
 
 `toutes-les-api.sh` attend 60 s entre chaque suite (`PAUSE=0` pour ne pas attendre) : l'identification est limitée à 5 tentatives par minute et par compte — vérifié en provoquant un 429 au 6e essai — et quatre suites se connectent avec `DEMO-3E-0001`. Sans cette pause, la dernière suite échoue sur un 429 qui ne teste rien.
 
-Les captures d'écran sont écrites dans `tests/e2e/captures/` (non versionné). Variables utiles : `API_URL`, `FRONT_URL`, `PG_CONTAINER`, `CHROME`, `ADMIN_PASSWORD` (compte admin du seed, `admin123` par défaut en développement).
+Les captures d'écran sont écrites dans `tests/e2e/captures/` (non versionné). Variables utiles : `API_URL`, `FRONT_URL`, `PG_CONTAINER`, `CHROME` (facultatif), `ADMIN_PASSWORD` (compte admin du seed, `admin123` par défaut en développement).
 
 Les scripts d'API créent leurs propres données de test (préfixe `TEST-B1-`, `TEST-ADM-`, ou un nonce de session) ou réinitialisent les dossiers `DEMO-`, puis nettoient derrière eux.
 
