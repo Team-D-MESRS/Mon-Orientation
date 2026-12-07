@@ -713,8 +713,6 @@ main { background: transparent; padding-top: 28px; }
 .mo-button-ink:hover { background: #18404C; }
 .mo-button-light { background: #fff; color: var(--mo-ink); }
 .mo-button-light:hover { background: #F2F7F4; }
-.mo-button-glass { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .42); color: #fff; backdrop-filter: blur(8px); }
-.mo-button-glass:hover { background: rgba(255, 255, 255, .24); }
 
 .mo-browse-link { display: inline-flex; align-items: center; gap: 6px; color: var(--mo-green-deep); font-size: 14px; font-weight: 700; }
 .mo-browse-link svg { transition: transform 160ms ease; }
@@ -1580,8 +1578,6 @@ main nav[aria-label="Pages d'information"] { border-radius: 30px; }
   box-shadow: 0 0 0 1px rgba(15, 42, 51, .08);
 }
 
-.mo-button-glass { background: #fff; border: 0; color: var(--flat-encre); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.mo-button-glass:hover { background: #F1F4F2; }
 .mo-nav-bar { background: #fff; }
 .bj-subheader [role='note'] { background: #fff; }
 .bj-subheader nav[aria-label='Espace apprenant'] a { background: #0E7D59; border: 0; color: #fff; }
