@@ -20,11 +20,17 @@ const nav = await lancerNavigateur();
 const r = rapporteur();
 const contient = (t) => `document.body.textContent.includes(${JSON.stringify(t)})`;
 const liensDuPied = "[...document.querySelectorAll('footer a')].map((a) => a.getAttribute('href'))";
-// Pied de page en bas : il termine la page, et la page occupe au moins toute la hauteur de l'écran
+// Pied de page en bas : il termine la page, et la page occupe au moins toute la hauteur de l'écran.
+// Le pied « flottant » d'Aurora a un margin-bottom (angles arrondis) : c'est l'espace réservé sous le
+// rectangle, pas une page qui ne descend pas jusqu'en bas — on le retire donc de la comparaison.
 const piedEnBas = `(() => {
-  const bas = document.querySelector('footer').getBoundingClientRect().bottom + scrollY;
-  return Math.abs(bas - Math.max(document.documentElement.scrollHeight, innerHeight)) <= 1;
+  const f = document.querySelector('footer');
+  const marge = parseFloat(getComputedStyle(f).marginBottom) || 0;
+  const bas = f.getBoundingClientRect().bottom + scrollY;
+  return Math.abs(Math.max(document.documentElement.scrollHeight, innerHeight) - bas - marge) <= 1;
 })()`;
+// Les liens de services sont joués par le rôle : on teste l'adresse, pas le libellé, qui change.
+const adressesDeService = "[...document.querySelectorAll('header a, footer a')].map((a) => a.getAttribute('href'))";
 // Hauteur réelle du contenu : main s'étire (flex-1), on additionne donc ses enfants
 const hauteurs = `(() => {
   const contenu = [...document.querySelector('main').children].reduce((s, e) => s + e.offsetHeight, 0);
@@ -56,8 +62,8 @@ try {
     ),
   );
   r.verifier(
-    'Visiteur : pas de lien Statistiques (en-tête et pied de page)',
-    await nav.evaluer("![...document.querySelectorAll('header a, footer a')].some((a) => a.textContent.includes('Statistiques'))"),
+    'Visiteur : ni Observatoire DGES (/stats) ni Administration (/admin) en navigation',
+    await nav.evaluer(`!${adressesDeService}.includes('/stats') && !${adressesDeService}.includes('/admin')`),
   );
   r.verifier('Pied de page en bas de l’accueil', await nav.evaluer(piedEnBas));
 
@@ -100,8 +106,13 @@ try {
   await nav.saisir('#password', 'Demo2026!');
   await nav.cliquer('button[type=submit]');
   await nav.attendre("location.pathname === '/stats'");
-  await nav.attendre("[...document.querySelectorAll('footer a')].some((a) => a.textContent.includes('Statistiques'))");
-  r.verifier('DGES : lien Statistiques dans le pied de page', true);
+  await nav.attendre("[...document.querySelectorAll('footer a')].some((a) => a.getAttribute('href') === '/stats')");
+  r.verifier(
+    'DGES : lien Observatoire DGES dans le pied de page, libellé cohérent avec l’en-tête',
+    await nav.evaluer(
+      "[...document.querySelectorAll('footer a')].some((a) => a.getAttribute('href') === '/stats' && a.textContent.includes('Observatoire DGES')) && ![...document.querySelectorAll('footer a')].some((a) => a.getAttribute('href') === '/admin')",
+    ),
+  );
   await nav.cliquerTexte('Déconnexion', 'header button');
   await nav.attendre("location.pathname === '/' && !localStorage.getItem('refreshToken')");
 
