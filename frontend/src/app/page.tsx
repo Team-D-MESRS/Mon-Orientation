@@ -70,11 +70,11 @@ const GARANTIES: { Icone: LucideIcon; titre: string; texte: string; lien: string
   { Icone: Lock, titre: 'Un dossier protégé', texte: 'Seuls l’élève, son parent rattaché et les administrateurs habilités voient le dossier scolaire.', lien: 'En savoir plus', href: '/donnees-personnelles', ton: 'bleu' },
 ];
 
-const REPERES: { Icone: LucideIcon; titre: string; texte: string; ton: string }[] = [
-  { Icone: GraduationCap, titre: 'De la 4e au supérieur', texte: 'Une continuité pour chaque étape', ton: 'vert' },
-  { Icone: BookOpen, titre: '+100 formations', texte: 'À découvrir dans le catalogue', ton: 'jaune' },
-  { Icone: Users, titre: 'En famille', texte: 'Pour décider sans pression', ton: 'rouge' },
-  { Icone: MessageCircle, titre: 'Questions en français', texte: 'Pour mieux se comprendre', ton: 'encre' },
+const REPERES: { Icone: LucideIcon; titre: string; texte: string }[] = [
+  { Icone: GraduationCap, titre: 'De la 4e au supérieur', texte: 'Une continuité pour chaque étape' },
+  { Icone: BookOpen, titre: '+100 formations', texte: 'À découvrir dans le catalogue' },
+  { Icone: Users, titre: 'En famille', texte: 'Pour décider sans pression' },
+  { Icone: MessageCircle, titre: 'Questions en français', texte: 'Pour mieux se comprendre' },
 ];
 
 function Kicker({ children, clair = false }: { children: React.ReactNode; clair?: boolean }) {
