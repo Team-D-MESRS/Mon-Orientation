@@ -86,6 +86,11 @@
   --focus-ring-offset: 2px;
 }
 
+/* clip et non hidden : hidden ferait de la racine un conteneur de défilement, ce qui casse les
+   position: sticky. Les blocs attendus par data-apparition sont décalés de 32 px hors champ avant
+   leur animation : sans clipping, ces décalages comptent dans la largeur du document. */
+html { overflow-x: clip; }
+
 body {
   font-family: 'Poppins', system-ui, sans-serif;
   color: var(--color-text);
