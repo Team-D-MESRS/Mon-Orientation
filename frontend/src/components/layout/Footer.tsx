@@ -31,14 +31,14 @@ export function Footer() {
   const user = useAuthStore((s) => s.user);
 
   return (
-    <footer className="mo-footer text-white py-12v print:hidden">
+    <footer className="mo-footer text-white py-12v md:py-16v print:hidden">
       <div className="bj-container">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8v mb-8v">
-          <div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6v gap-y-8v mb-8v">
+          <div className="col-span-2 md:col-span-1">
             <Link href="/" className="flex items-center gap-3v mb-4v w-fit">
-              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center font-bold text-sm shrink-0">MO</div>
+              <span className="mo-logo-mark" aria-hidden="true">MO</span>
               <div>
-                <div className="font-serif font-bold text-base">Mon Orientation</div>
+                <div className="mo-logo-name !text-white">Mon Orientation</div>
                 <div className="text-xs text-bj-gray-750">Plateforme nationale</div>
               </div>
             </Link>
