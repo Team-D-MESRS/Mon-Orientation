@@ -184,12 +184,18 @@ function Etiquette({
   onClick,
   ariaLabel,
   pleineLargeur,
+  role,
+  tabIndex,
   children,
 }: {
   selectionne: boolean;
   onClick: () => void;
   ariaLabel?: string;
   pleineLargeur?: boolean;
+  /** Présent uniquement dans un vrai groupe de radios (voir `GroupeRadio`) : l'état passe alors en
+   *  `aria-checked`. Sans rôle, l'étiquette reste un bouton basculeur annoncé `aria-pressed`. */
+  role?: 'radio';
+  tabIndex?: number;
   children: ReactNode;
 }) {
   // Rebond uniquement au moment où l'option VIENT d'être cochée — pas à chaque fois qu'on retombe sur une
@@ -202,8 +208,11 @@ function Etiquette({
   return (
     <button
       type="button"
-      aria-pressed={selectionne}
+      role={role}
+      aria-pressed={role ? undefined : selectionne}
+      aria-checked={role === 'radio' ? selectionne : undefined}
       aria-label={ariaLabel}
+      tabIndex={tabIndex}
       onClick={gererClic}
       className={`flex items-center gap-3v rounded-bj-md border px-4v py-3v text-sm font-medium text-left transition-all active:scale-[0.99] ${
         pleineLargeur ? 'w-full' : ''
@@ -227,6 +236,67 @@ function Etiquette({
   );
 }
 
+/**
+ * Le modèle « bouton radio » du WAI-ARIA : un seul arrêt de tabulation pour tout le groupe, les flèches
+ * déplacent la sélection (et la changent, comme sur de vraies radios), Début/Fin sautent au bout.
+ * Avant lui, le `role="radiogroup"` était annoncé sur des boutons `aria-pressed` — le lecteur d'écran
+ * disait « groupe de cases à choix » puis dix boutons indépendants — et une échelle RIASEC coûtait dix
+ * tabulations par question.
+ */
+function GroupeRadio<T extends string | number>({
+  legende,
+  options,
+  valeur,
+  onChange,
+}: {
+  legende: string;
+  options: readonly { valeur: T; libelle: ReactNode }[];
+  valeur: T | undefined;
+  onChange: (v: T) => void;
+}) {
+  const zone = useRef<HTMLDivElement>(null);
+  const aller = (index: number) => {
+    const cible = options.at((index + options.length) % options.length);
+    if (!cible) return;
+    onChange(cible.valeur);
+    // Focus posé tout de suite, avant le rendu : le nœud existe déjà et un `tabIndex=-1` se focusse
+    // programmatiquement. Attendre le rendu suivant aurait mis la main sur une course avec l'effet qui
+    // replace le focus sur la question à chaque changement d'écran.
+    const radi = Array.from(zone.current?.querySelectorAll<HTMLElement>('[role=radio]') ?? []);
+    radi[options.indexOf(cible)]?.focus();
+  };
+  const indexCourant = options.findIndex((o) => o.valeur === valeur);
+  return (
+    <div
+      ref={zone}
+      className="grid gap-2v"
+      role="radiogroup"
+      aria-labelledby={legende}
+      onKeyDown={(e) => {
+        const a = indexCourant < 0 ? 0 : indexCourant;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); aller(a + 1); }
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); aller(a - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); aller(0); }
+        else if (e.key === 'End') { e.preventDefault(); aller(options.length - 1); }
+      }}
+    >
+      {options.map((o, i) => (
+        <Etiquette
+          key={String(o.valeur)}
+          role="radio"
+          selectionne={o.valeur === valeur}
+          // Sans réponse encore posée, c'est la première option qui tient l'arrêt de tabulation.
+          tabIndex={o.valeur === valeur || (valeur === undefined && i === 0) ? 0 : -1}
+          onClick={() => onChange(o.valeur)}
+          pleineLargeur
+        >
+          {o.libelle}
+        </Etiquette>
+      ))}
+    </div>
+  );
+}
+
 function ChoixUnique<T extends string>({
   options,
   labels,
@@ -241,13 +311,12 @@ function ChoixUnique<T extends string>({
   legende: string;
 }) {
   return (
-    <div className="grid gap-2v" role="radiogroup" aria-labelledby={legende}>
-      {options.map((o) => (
-        <Etiquette key={o} selectionne={valeur === o} onClick={() => onChange(o)} pleineLargeur>
-          {labels[o]}
-        </Etiquette>
-      ))}
-    </div>
+    <GroupeRadio
+      legende={legende}
+      options={options.map((o) => ({ valeur: o, libelle: labels[o] }))}
+      valeur={valeur}
+      onChange={onChange}
+    />
   );
 }
 
@@ -295,14 +364,12 @@ const VALEURS_LIKERT: ValeurLikert[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 function EchelleLikert({ valeur, onChange, legende }: { valeur: ValeurLikert | undefined; onChange: (v: ValeurLikert) => void; legende: string }) {
   return (
-    <div className="grid gap-2v" role="radiogroup" aria-labelledby={legende}>
-      {VALEURS_LIKERT.map((v) => (
-        <Etiquette key={v} selectionne={valeur === v} onClick={() => onChange(v)} pleineLargeur>
-          <span className="font-bold text-primary mr-2v">{v}</span>
-          {LABELS_LIKERT[v]}
-        </Etiquette>
-      ))}
-    </div>
+    <GroupeRadio
+      legende={legende}
+      options={VALEURS_LIKERT.map((v) => ({ valeur: v, libelle: (<><span className="font-bold text-primary mr-2v">{v}</span>{LABELS_LIKERT[v]}</>) }))}
+      valeur={valeur}
+      onChange={onChange}
+    />
   );
 }
 
