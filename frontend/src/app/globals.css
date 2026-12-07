@@ -2087,3 +2087,57 @@ main :is(h1, h2) { line-height: 1.12 !important; }
 main :is(h3) { line-height: 1.2 !important; }
 main nav[aria-label="Pages d'information"] { padding: 10px; }
 
+/* ==========================================================================
+   Palette uniformisée (26/11/2026, retour utilisateur : « trop multicolore »)
+   Une seule couleur de marque, le vert, avec du blanc et de l'encre. Le rouge
+   n'apparaît plus que dans le drapeau ; le jaune doux est réservé à l'appel
+   final. Le dégradé du héros est adouci en conséquence.
+   ========================================================================== */
+:root {
+  --mo-aurora-blobs:
+    radial-gradient(38% 26% at 12% 4%, #055A3D 0%, rgba(5, 90, 61, 0) 100%),
+    radial-gradient(30% 22% at 86% 10%, #0E7A57 0%, rgba(14, 122, 87, 0) 100%),
+    radial-gradient(30% 24% at 92% 52%, rgba(236, 160, 150, .45) 0%, rgba(236, 160, 150, 0) 100%),
+    radial-gradient(34% 22% at 10% 70%, rgba(246, 214, 120, .35) 0%, rgba(246, 214, 120, 0) 100%),
+    radial-gradient(40% 20% at 45% 86%, rgba(250, 232, 190, .7) 0%, rgba(250, 232, 190, 0) 100%);
+}
+
+/* Repères : cartes égales, icône au-dessus, tout en vert */
+.mo-proof-strip { grid-template-columns: repeat(4, 1fr); align-items: stretch; max-width: 1120px; }
+.mo-proof-strip .mo-repere { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 22px; border-radius: 28px; text-align: left; }
+.mo-proof-strip .mo-repere-icone { width: 44px; height: 44px; margin-bottom: 16px; background: var(--flat-vert-clair); color: var(--flat-vert); }
+.mo-proof-strip .mo-repere strong { white-space: normal; font-size: 16px; }
+.mo-proof-strip .mo-repere-texte { display: block; margin-top: 4px; color: var(--mo-muted); font-size: 13.5px; line-height: 1.45; }
+
+/* Profils : trois cartes blanches identiques, accent vert */
+.mo-profile-card { background: #fff; box-shadow: var(--shadow-card); }
+.mo-profile-card:hover { box-shadow: var(--shadow-card-hover); }
+.mo-profile-vert .mo-profile-inner, .mo-profile-nuit .mo-profile-inner, .mo-profile-sable .mo-profile-inner { background: #fff; color: var(--flat-encre); }
+.mo-profile-top > span, .mo-profile-vert .mo-profile-top > span, .mo-profile-nuit .mo-profile-top > span, .mo-profile-sable .mo-profile-top > span { background: var(--flat-vert-clair); color: var(--flat-vert); }
+.mo-profile-top svg { color: var(--flat-vert); }
+.mo-profile-label { color: var(--flat-vert); }
+.mo-profile-card p { color: var(--mo-muted); }
+.mo-card-link, .mo-profile-sable .mo-card-link { background: var(--flat-vert); color: #fff; }
+
+/* Chemin simple : numéros en vert pâle */
+.mo-step-number { background: var(--flat-vert-clair); color: var(--flat-vert); }
+
+/* Guido : scène neutre */
+.mo-chat-scene { background: var(--flat-vert-clair); }
+
+/* Engagements : pastilles toutes vertes */
+.mo-trust-vert .mo-trust-icon, .mo-trust-corail .mo-trust-icon, .mo-trust-bleu .mo-trust-icon { background: var(--flat-vert-clair); color: var(--flat-vert); }
+
+/* Carrousel : mouvement plus souple, couches préparées pour l'animation */
+.mo-tm-slide {
+  will-change: width, height;
+  transition: width 700ms cubic-bezier(.33, 0, .2, 1), height 700ms cubic-bezier(.33, 0, .2, 1), margin 700ms cubic-bezier(.33, 0, .2, 1), opacity 450ms ease;
+}
+.mo-tm-texte { transition: flex-basis 700ms cubic-bezier(.33, 0, .2, 1), opacity 200ms ease; }
+.mo-tm-slide[data-pos='0'] .mo-tm-texte { transition: flex-basis 700ms cubic-bezier(.33, 0, .2, 1), opacity 380ms ease 320ms; }
+.mo-tm-carte, .mo-tm-photo { contain: paint; }
+.mo-tm-photo img { will-change: transform; transition: transform 700ms cubic-bezier(.33, 0, .2, 1); }
+
+@media (max-width: 1100px) { .mo-proof-strip { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .mo-proof-strip { grid-template-columns: 1fr; } }
+
