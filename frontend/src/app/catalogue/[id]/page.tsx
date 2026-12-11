@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { filiereApi, orientationApi, type EvaluationFiliere } from '@/lib/api';
 import { visuelFiliere } from '@/lib/visuels';
+import { CarteLieuxFormation } from '@/components/catalogue/CarteLieuxFormation';
 import type { Recommandation } from '@/lib/apprenant';
 import {
   ContenuMetier as ContenuMetierType,
@@ -238,32 +239,85 @@ function ParUniversite({ filieres }: { filieres: Filiere[] }) {
   );
 }
 
-/** Établissements où la formation est ouverte, par département ; les écoles des métiers, sans adresse publiée, à la fin. */
+/** Requête Google Maps par nom + localisation connue (quartier/commune/département, quand ils existent) :
+ *  la carte ci-dessus ne situe qu'au niveau du département, une recherche par nom a une chance de retrouver
+ *  l'établissement précis — y compris pour une école des métiers sans commune ni département renseignés. */
+const lienGoogleMaps = (e: LieuDeFormation['etablissement']) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.nom, e.quartier, e.commune, e.departement, 'Bénin'].filter(Boolean).join(', '))}`;
+
+/** Établissements où la formation est ouverte, par département ; les écoles des métiers, sans implantation
+ *  publiée, à la fin (le supérieur n'emprunte pas cette liste — voir `ouSeFormer` plus bas). La carte et la
+ *  liste se pilotent l'une l'autre : cliquer un département la sélectionne et défile vers son bloc ; cliquer
+ *  un établissement sélectionne son département sur la carte. */
 function LieuxDeFormation({ offres, precision }: { offres: LieuDeFormation[]; precision: string | null }) {
+  const [departementActif, setDepartementActif] = useState<string | null>(null);
+  const carteRef = useRef<HTMLDivElement>(null);
+  const blocsRef = useRef<Record<string, HTMLDivElement | null>>({});
   const groupes = new Map<string, LieuDeFormation[]>();
   for (const o of offres) {
     const departement = o.etablissement.departement ?? '';
     groupes.set(departement, [...(groupes.get(departement) ?? []), o]);
   }
+  const nbParDepartement = new Map<string, number>();
+  groupes.forEach((liste, departement) => {
+    if (departement) nbParDepartement.set(departement, liste.length);
+  });
+
+  const selectionnerDepuisCarte = (departement: string) => {
+    setDepartementActif((precedent) => (precedent === departement ? null : departement));
+    blocsRef.current[departement]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  const selectionnerDepuisListe = (departement: string) => {
+    setDepartementActif(departement);
+    carteRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   return (
     <>
       <p className="text-sm text-text-secondary mb-4v">
         {offres.length === 1 ? 'Un établissement' : `${offres.length} établissements`} d&apos;après les documents officiels du
         ministère.
       </p>
+      <div ref={carteRef} className="mb-6v print:hidden">
+        <CarteLieuxFormation nbParDepartement={nbParDepartement} departementActif={departementActif} onSelectionner={selectionnerDepuisCarte} />
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6v gap-y-6v">
         {Array.from(groupes.entries()).map(([departement, liste]) => (
-          <div key={departement || 'ecoles-des-metiers'} className="break-inside-avoid">
+          <div
+            key={departement || 'ecoles-des-metiers'}
+            ref={(el) => {
+              if (departement) blocsRef.current[departement] = el;
+            }}
+            className={`break-inside-avoid rounded-bj-md transition-colors ${departement && departement === departementActif ? 'bg-primary-soft -m-3v p-3v' : ''}`}
+          >
             <h3 className="text-sm font-bold mb-2v">{departement || 'Écoles des métiers (implantation non publiée)'}</h3>
             <ul className="space-y-2v">
               {liste.map(({ etablissement: e }) => (
                 <li key={e.code}>
-                  <span className="font-medium">{e.nom}</span>
+                  {departement ? (
+                    <button
+                      type="button"
+                      onClick={() => selectionnerDepuisListe(departement)}
+                      className="font-medium text-primary hover:underline text-left"
+                    >
+                      {e.nom}
+                    </button>
+                  ) : (
+                    <span className="font-medium">{e.nom}</span>
+                  )}
                   {e.commune && <span className="text-text-secondary"> — {e.commune}</span>}
                   {e.internat && (
                     <span className="ml-2v inline-block px-2v rounded-full border border-primary bg-surface text-xs font-medium text-primary">Internat</span>
                   )}
                   {e.quartier && <span className="block text-xs text-text-secondary">{e.quartier}</span>}
+                  <a
+                    href={lienGoogleMaps(e)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block text-xs text-primary hover:underline"
+                  >
+                    Voir sur Google Maps ↗
+                  </a>
                 </li>
               ))}
             </ul>
