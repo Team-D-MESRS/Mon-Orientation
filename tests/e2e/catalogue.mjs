@@ -193,6 +193,30 @@ try {
     ),
   );
 
+  // ── Carte des départements : elle et la liste se pilotent l'une l'autre. Le harnais ne testait que
+  // l'absence de débordement (responsive.mjs) : l'allers-retours clic → sélection → retrait, qui est le
+  // seul chemin vers les blocs de liste depuis la carte, restait couvert par personne.
+  const traces = "document.querySelectorAll('svg[role=group] path[role=button]')";
+  const puces = "document.querySelectorAll('main ul[aria-label=\"Départements où la filière est offerte\"] button[aria-pressed]')";
+  r.verifier(
+    'Fiche DTM : un département cliquable sur la carte = une puce cliquable dans la légende',
+    await nav.evaluer(`${traces}.length >= 3 && ${traces}.length === ${puces}.length`),
+    await nav.evaluer(`(${traces}).length + ' tracés / ' + (${puces}).length + ' puces'`),
+  );
+  await nav.evaluer("(() => { const b = [...document.querySelectorAll('main button[aria-pressed]')].find((x) => x.textContent.includes('Littoral')); if (!b) throw new Error('puce Littoral absente'); b.click(); return true; })()");
+  await nav.attendre("!!document.querySelector('main [class*=\"bg-primary-soft\"]')");
+  r.verifier(
+    'Fiche DTM : la puce sélectionne le tracé correspondant et met en évidence son bloc de liste',
+    await nav.evaluer(
+      "[...document.querySelectorAll('svg[role=group] path[aria-pressed=true]')].some((p) => p.getAttribute('aria-label').includes('Littoral')) && [...document.querySelectorAll('main button[aria-pressed]')].find((x) => x.textContent.includes('Littoral')).getAttribute('aria-pressed') === 'true'",
+    ),
+  );
+  await nav.evaluer("(() => { const b = [...document.querySelectorAll('main button')].find((x) => x.textContent.includes('Retirer la sélection')); if (!b) throw new Error('bouton de retrait absent'); b.click(); return true; })()");
+  r.verifier(
+    'Fiche DTM : « Retirer la sélection » ne laisse aucun département pressé',
+    await nav.evaluer("document.querySelectorAll('main [aria-pressed=true]').length === 0"),
+  );
+
   // ── Fiche d'un bac : « Et après ? », partage, impression
   await nav.aller(`${BASE}/catalogue/${await idDe('BAC-D')}`);
   await nav.attendre("!!document.querySelector('#poursuites a')");
