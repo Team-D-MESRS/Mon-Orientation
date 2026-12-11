@@ -523,9 +523,14 @@ Attention au schéma du blueprint : une même variable ne peut pas porter `value
 ### 5. Vérifier après déploiement
 
 ```bash
-curl https://<service>.onrender.com/api/health                 # status ok, database ok
+curl https://<service>.onrender.com/api/health                 # status ok, database ok, commit <7 caractères>
 curl "https://<service>.onrender.com/api/filiere?recherche=genie"   # renvoie « Mathématiques » : unaccent est actif
 ```
+
+Le champ `commit` vient de `RENDER_GIT_COMMIT`, que Render injecte à l'exécution : c'est lui qui prouve que
+l'image en ligne est bien celle du dernier push. `uptimeSeconds` ne le dit pas — le compteur repart à zéro au
+réveil d'un service gratuit comme après un redéploiement. Hors Render la variable est absente, donc le champ
+aussi.
 
 Enfin, tester une connexion côté frontend avec un compte du seed de démonstration (mot de passe `Demo2026!`).
 
