@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { lancerNavigateur, rapporteur } from './cdp.mjs';
 
 const BASE = process.env.FRONT_URL ?? 'http://localhost:3000';
+const API = process.env.API_URL ?? 'http://localhost:8080/api';
 const OUT = process.argv[2] ?? fileURLToPath(new URL('./captures', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 
@@ -16,6 +17,12 @@ const r = rapporteur();
 // La largeur émulée ne s'applique qu'au chargement suivant (voir catalogue.mjs) : toujours taille() puis
 // aller(), jamais taille() seul sur une page déjà chargée.
 const sansDebordement = (largeur) => `innerWidth === ${largeur} && document.documentElement.scrollWidth <= ${largeur}`;
+
+/** Identifiant d'une filière depuis l'API : la fiche est publique mais son URL est un UUID. */
+const idDeFiliere = async (code) => {
+  const { items } = await (await fetch(`${API}/filiere?search=${code}`)).json();
+  return items.find((f) => f.code === code).id;
+};
 
 async function connecter(identifiant, motDePasse, chemin = '/identification') {
   await nav.aller(`${BASE}${chemin}`);
@@ -52,7 +59,42 @@ try {
   await nav.aller(`${BASE}/`);
   await nav.attendre("document.readyState === 'complete'");
 
-  // ── 2. Élève connecté : dashboard, découverte, recommandations (320 → 1024)
+  // ── 2. Fiche filière (publique) : la carte des départements, 320 → 1024. `catalogue.mjs` ouvre la fiche à
+  // 1280px pour son contenu, `responsive.mjs` ne la visitait pas : la carte SVG et son état sélectionné
+  // passaient entre les deux mailles.
+  const idFiliereCarte = await idDeFiliere('DTM-LTP-ELEC-ENERGIE');
+  for (const largeur of LARGEURS) {
+    await nav.taille(largeur, 800, largeur < 600);
+    await nav.aller(`${BASE}/catalogue/${idFiliereCarte}`);
+    await nav.attendre("!!document.querySelector('svg[role=group] path[role=button]')");
+    await new Promise((res) => setTimeout(res, 300));
+    const carte = await nav.evaluer(`(() => {
+      const b = document.querySelector('svg[role=group]').getBoundingClientRect();
+      return { horsCadre: b.left < -1 || b.right > innerWidth + 1, largeur: Math.round(b.width) };
+    })()`);
+    r.verifier(
+      `/catalogue/[id] @ ${largeur}px : page et carte sans débordement horizontal`,
+      (await nav.evaluer(sansDebordement(largeur))) && !carte.horsCadre,
+      `carte ${carte.largeur}px sur ${largeur}px`,
+    );
+  }
+  // L'état sélectionné applique `-m-3v p-3v` au bloc de liste du département : la marge négative est
+  // exactement le moment où une colonne pleine largeur peut sortir du cadre.
+  await nav.taille(320, 800, true);
+  await nav.aller(`${BASE}/catalogue/${idFiliereCarte}`);
+  await nav.attendre("!!document.querySelector('svg[role=group] path[role=button]')");
+  // Un `<path>` SVG n'a pas de `.click()` — c'est une méthode d'HTMLElement : on lève le vrai événement.
+  await nav.evaluer("document.querySelector('svg[role=group] path[role=button]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+  await nav.attendre("!!document.querySelector('main [class*=\"bg-primary-soft\"]')");
+  await new Promise((res) => setTimeout(res, 400));
+  r.verifier(
+    '/catalogue/[id] @ 320px : le bloc de département mis en évidence ne déborde pas',
+    await nav.evaluer(sansDebordement(320)),
+    await nav.evaluer('`scrollWidth=${document.documentElement.scrollWidth}`'),
+  );
+  await nav.capture(`${OUT}/fiche-filiere-carte-320.png`, false);
+
+  // ── 3. Élève connecté : dashboard, découverte, recommandations (320 → 1024)
   await connecter('DEMO-3E-0001', 'Demo2026!');
   const PAGES_ELEVE = ['/espace-apprenant', '/espace-apprenant/decouverte', '/espace-apprenant/recommandations', '/conseiller'];
   for (const page of PAGES_ELEVE) {
@@ -69,7 +111,7 @@ try {
     }
   }
 
-  // ── 3. Guido (connecté) : la page autonome reste utilisable sur mobile (320px)
+  // ── 4. Guido (connecté) : la page autonome reste utilisable sur mobile (320px)
   await nav.taille(320, 800, true);
   await nav.aller(`${BASE}/conseiller`);
   await nav.attendre("!!document.querySelector('#question')");
@@ -91,7 +133,7 @@ try {
   `);
   r.verifier('Guido @ 320px : le texte du champ (placeholder compris) tient sans être coupé', champTexte);
 
-  // ── 4. Menu mobile de l'en-tête : bascule au bon seuil selon le nombre de liens, et se ferme avec Échap
+  // ── 5. Menu mobile de l'en-tête : bascule au bon seuil selon le nombre de liens, et se ferme avec Échap
   await deconnecter();
   await nav.taille(767, 900);
   await nav.aller(`${BASE}/`);
@@ -119,7 +161,7 @@ try {
   await nav.attendre("!document.getElementById('menu-mobile')");
   r.verifier('Menu mobile refermé après Échap', await nav.evaluer("!document.getElementById('menu-mobile')"));
 
-  // ── 5. Administrateur : l'en-tête Aurora ne garde que trois liens quel que soit le rôle (layout/
+  // ── 6. Administrateur : l'en-tête Aurora ne garde que trois liens quel que soit le rôle (layout/
   //     navigation.ts) — la nav desktop se montre donc dès md (768px). On contrôle les deux côtés du
   //     seuil, sans débordement ni repli sur deux lignes.
   await connecter('admin@monorientation.bj', 'admin123', '/personnels');
@@ -155,7 +197,7 @@ try {
   await nav.capture(`${OUT}/r1-admin-1024.png`);
   await deconnecter();
 
-  // ── 6. Téléphone en paysage (hauteur réduite) : le contenu réel de la page doit rester atteignable sans
+  // ── 7. Téléphone en paysage (hauteur réduite) : le contenu réel de la page doit rester atteignable sans
   //     tout faire défiler d'abord — pas seulement l'en-tête et la bannière.
   await connecter('DEMO-3E-0001', 'Demo2026!');
   await nav.taille(667, 375, true);
