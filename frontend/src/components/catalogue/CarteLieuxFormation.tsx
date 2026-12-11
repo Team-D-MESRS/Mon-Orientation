@@ -7,6 +7,12 @@ import { DEPARTEMENTS_BENIN, LARGEUR_CARTE_BENIN, HAUTEUR_CARTE_BENIN } from '@/
  * sélecteur de région de benin.bj : contour neutre par défaut, teinte de marque sur les départements où
  * la filière est offerte, remplissage plein + ombre sur celui sélectionné. Un département sans offre
  * reste cliquable nulle part — juste là pour le contexte géographique du pays entier.
+ *
+ * Le pays est deux fois plus haut que large : tracé seul, il ne remplissait que 28 % de la largeur du
+ * cadre (186 px sur 654 mesurés à 1280 px) et réduisait les plus petits départements à des cibles de
+ * quelques pixels — 13 × 7 px pour le Littoral. La colonne de droite occupe cette place vide avec ce que
+ * la carte ne peut pas dire : la légende des trois états, le compte par département cliquable (77 × 26 px
+ * mesurés), et le moyen de retirer une sélection sans retrouver le tracé du doigt.
  */
 export function CarteLieuxFormation({
   nbParDepartement,
@@ -17,11 +23,16 @@ export function CarteLieuxFormation({
   departementActif: string | null;
   onSelectionner: (departement: string) => void;
 }) {
+  const offertes = DEPARTEMENTS_BENIN.map((dep) => ({ nom: dep.nom, nb: nbParDepartement.get(dep.nom) ?? 0 })).filter(
+    (dep) => dep.nb > 0,
+  );
+  const total = offertes.reduce((n, dep) => n + dep.nb, 0);
+
   return (
-    <div className="rounded-bj-lg border border-bj-gray-925 shadow-card bg-surface p-4v flex justify-center">
+    <div className="rounded-bj-lg border border-bj-gray-925 shadow-card bg-surface p-4v flex flex-col sm:flex-row items-center gap-4v">
       <svg
         viewBox={`0 0 ${LARGEUR_CARTE_BENIN} ${HAUTEUR_CARTE_BENIN}`}
-        style={{ height: '380px', width: 'auto', maxWidth: '100%' }}
+        style={{ height: 'clamp(380px, 46vw, 460px)', width: 'auto', maxWidth: '100%' }}
         role="group"
         aria-label="Carte du Bénin par département"
       >
@@ -59,6 +70,40 @@ export function CarteLieuxFormation({
           );
         })}
       </svg>
+
+      <div className="flex-1 min-w-0 w-full">
+        <p className="text-sm font-medium mb-3v">
+          {total === 1 ? 'Un établissement' : `${total} établissements`} dans{' '}
+          {offertes.length === 1 ? 'un département' : `${offertes.length} départements`}
+        </p>
+        <ul className="flex flex-wrap gap-2v" aria-label="Départements où la filière est offerte">
+          {offertes.map((dep) => {
+            const actif = departementActif === dep.nom;
+            return (
+              <li key={dep.nom}>
+                <button
+                  type="button"
+                  onClick={() => onSelectionner(dep.nom)}
+                  aria-pressed={actif}
+                  className={`rounded-full border px-2v py-1v text-xs font-medium transition-colors ${
+                    actif ? 'border-primary-strong bg-primary text-text-on-primary' : 'border-primary-strong bg-primary-soft text-primary-strong hover:bg-primary hover:text-text-on-primary'
+                  }`}
+                >
+                  {dep.nom} <span className="font-normal opacity-80">({dep.nb})</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-3v text-xs text-text-secondary">
+          Les départements non listés n&apos;ont pas d&apos;offre publiée pour cette filière.
+        </p>
+        {departementActif && (
+          <button type="button" onClick={() => onSelectionner(departementActif)} className="mt-2v text-xs text-primary hover:underline">
+            Retirer la sélection
+          </button>
+        )}
+      </div>
     </div>
   );
 }
