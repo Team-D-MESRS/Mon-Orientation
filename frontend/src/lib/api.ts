@@ -1,16 +1,38 @@
-import axios, { type InternalAxiosRequestConfig } from 'axios';
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import type { EtablissementPourVoeu, Filiere, PageFilieres, ValeursFiltres } from './filiere';
 import type { Critere, Decouverte, EntreeHistorique, Favori, Palier, Preference, ProfilApprenant, Recommandation, ReponsesDecouverte } from './apprenant';
 import { CLES_JETONS, useAuthStore, type Utilisateur } from '@/stores/authStore';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
+// L'API est hébergée sur un service gratuit Render, qui s'endort après 15 min sans trafic. Mesuré
+// le 11/12 sur le service en ligne : une requête partie après ~24 min de veille ne reçoit aucune
+// réponse au bout de 24,8 s, et la requête suivante aboutit après 27,8 s d'attente (uptime 14 s au
+// moment de la réponse). Une requête chaude répond en 0,5-0,7 s. Le délai ci-dessous est donc
+// volontairement plus long que le chaud et plus court que la zone morte : on abandonne vite la
+// première tentative, on la renouvelle, et c'est elle qui trouve l'instance réveillée.
+const DELAI_REQUETE_MS = 10_000;
+const PAUSE_REESSAI_MS = 1_000;
+const RESSAIS_REVEIL = 2;
+
 export const api = axios.create({
   baseURL: `${API_URL}/api`,
+  timeout: DELAI_REQUETE_MS,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+/**
+ * Vrai quand l'API n'a pas répondu du tout (instance en veille, DNS, réseau coupé) ou a répondu
+ * 502/503/504 (Render qui file l'attente pendant le réveil) — par opposition à une réponse
+ * d'erreur de l'application (400, 401, 404…), où réessayer ne changerait rien.
+ */
+export const apiHorsService = (erreur: unknown): boolean => {
+  const reponse = (erreur as AxiosError | undefined)?.response;
+  if (!reponse) return true;
+  return reponse.status === 502 || reponse.status === 503 || reponse.status === 504;
+};
 
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
@@ -20,6 +42,20 @@ api.interceptors.request.use((config) => {
     }
   }
   return config;
+});
+
+// Renouveler une requête en lecture seule que l'extinction a fait échouer : la première réveille
+// l'instance, la seconde la trouve debout. Les méthodes qui écrivent ne sont jamais renouvelées —
+// une réponse perdue ne dit pas si l'écriture est passée.
+api.interceptors.response.use(undefined, async (error: AxiosError) => {
+  const requete = error.config as (InternalAxiosRequestConfig & { _reveils?: number }) | undefined;
+  const tentatives = requete?._reveils ?? 0;
+  if (!requete || requete.method !== 'get' || !apiHorsService(error) || tentatives >= RESSAIS_REVEIL) {
+    throw error;
+  }
+  requete._reveils = tentatives + 1;
+  await new Promise((attente) => setTimeout(attente, PAUSE_REESSAI_MS));
+  return api(requete);
 });
 
 // Un seul rafraîchissement à la fois : le backend révoque le refresh token à chaque utilisation.
