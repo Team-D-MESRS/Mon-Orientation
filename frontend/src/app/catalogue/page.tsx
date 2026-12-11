@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Compass, Filter, GraduationCap, Info, Search, X } from 'lucide-react';
-import { authApi, filiereApi, type ParametresCatalogue } from '@/lib/api';
+import { apiHorsService, authApi, filiereApi, type ParametresCatalogue } from '@/lib/api';
 import { DOMAINE_LABELS, NIVEAU_LABELS, TYPE_LABELS, type Domaine, type Filiere, type NiveauAcces, type TypeFiliere, type ValeursFiltres } from '@/lib/filiere';
 import { domaineDominant, niveauDuPalier, type Palier } from '@/lib/apprenant';
 import { useAuthStore } from '@/stores/authStore';
@@ -74,7 +74,7 @@ function Catalogue() {
   const [valeurs, setValeurs] = useState<ValeursFiltres | null>(null);
   const [filieres, setFilieres] = useState<Filiere[]>([]);
   const [total, setTotal] = useState(0);
-  const [statut, setStatut] = useState<'chargement' | 'ok' | 'erreur'>('chargement');
+  const [statut, setStatut] = useState<'chargement' | 'ok' | 'erreur' | 'reveil'>('chargement');
   const [tentative, setTentative] = useState(0);
   const [page, setPage] = useState(1);
   const [suite, setSuite] = useState<'repos' | 'chargement' | 'erreur'>('repos');
@@ -220,8 +220,8 @@ function Catalogue() {
           derniereRechercheMesuree.current = recherche;
         }
       })
-      .catch(() => {
-        if (!annule) setStatut('erreur');
+      .catch((err) => {
+        if (!annule) setStatut(apiHorsService(err) ? 'reveil' : 'erreur');
       });
     return () => {
       annule = true;
@@ -490,9 +490,13 @@ function Catalogue() {
 
         {erreurFavoris && <Alerte ton="erreur">{erreurFavoris}</Alerte>}
 
-        {statut === 'erreur' && (
+        {(statut === 'erreur' || statut === 'reveil') && (
           <div role="alert" className="text-center py-12v">
-            <p className="text-text-secondary text-lg mb-4v">Impossible de charger le catalogue pour le moment.</p>
+            <p className="text-text-secondary text-lg mb-4v">
+              {statut === 'reveil'
+                ? "Le serveur d'API ne répond pas. S'il est sorti de veille, la première ouverture prend une trentaine de secondes — réessayez."
+                : 'Impossible de charger le catalogue pour le moment.'}
+            </p>
             <div className="flex flex-wrap justify-center gap-3v">
               <Button variant="secondary" onClick={() => setTentative((n) => n + 1)}>
                 Réessayer

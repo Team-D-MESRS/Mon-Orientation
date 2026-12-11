@@ -23,7 +23,7 @@ import {
   Video,
   Wallet,
 } from 'lucide-react';
-import { filiereApi, orientationApi, type EvaluationFiliere } from '@/lib/api';
+import { apiHorsService, filiereApi, orientationApi, type EvaluationFiliere } from '@/lib/api';
 import { visuelFiliere } from '@/lib/visuels';
 import { CarteLieuxFormation } from '@/components/catalogue/CarteLieuxFormation';
 import type { Recommandation } from '@/lib/apprenant';
@@ -50,7 +50,7 @@ import { Partage } from '@/components/catalogue/Partage';
 import { Alerte } from '@/components/espace/ui';
 import { Badge } from '@/components/ui/Badge';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 
 const NON_RENSEIGNE = 'Non renseigné pour le moment.';
@@ -676,7 +676,8 @@ function FormationsProches({ filiereId, domaine }: { filiereId: string; domaine:
 export default function FicheFilierePage() {
   const { id } = useParams<{ id: string }>();
   const [filiere, setFiliere] = useState<Filiere | null>(null);
-  const [statut, setStatut] = useState<'chargement' | 'ok' | 'introuvable' | 'erreur'>('chargement');
+  const [statut, setStatut] = useState<'chargement' | 'ok' | 'introuvable' | 'erreur' | 'reveil'>('chargement');
+  const [tentative, setTentative] = useState(0);
   const { erreur: erreurFavoris } = useFavoris();
 
   useEffect(() => {
@@ -691,12 +692,13 @@ export default function FicheFilierePage() {
         mesurerUsage('CONSULTATION_FILIERE', data.type);
       })
       .catch((err) => {
-        if (!annule) setStatut(err.response?.status === 404 ? 'introuvable' : 'erreur');
+        if (annule) return;
+        setStatut(err.response?.status === 404 ? 'introuvable' : apiHorsService(err) ? 'reveil' : 'erreur');
       });
     return () => {
       annule = true;
     };
-  }, [id]);
+  }, [id, tentative]);
 
   const serie = filiere ? serieDuBac(filiere) : null;
 
@@ -722,10 +724,17 @@ export default function FicheFilierePage() {
           <p className="text-text-secondary text-lg py-12v text-center">Cette filière n&apos;existe pas ou plus dans le catalogue.</p>
         )}
 
-        {statut === 'erreur' && (
-          <p role="alert" className="text-text-secondary text-lg py-12v text-center">
-            Impossible de charger cette fiche pour le moment.
-          </p>
+        {(statut === 'erreur' || statut === 'reveil') && (
+          <div role="alert" className="text-center py-12v">
+            <p className="text-text-secondary text-lg mb-4v">
+              {statut === 'reveil'
+                ? "Le serveur d'API ne répond pas. S'il est sorti de veille, la première ouverture prend une trentaine de secondes — réessayez."
+                : 'Impossible de charger cette fiche pour le moment.'}
+            </p>
+            <Button variant="secondary" onClick={() => setTentative((n) => n + 1)}>
+              Réessayer
+            </Button>
+          </div>
         )}
 
         {statut === 'ok' && filiere && (
