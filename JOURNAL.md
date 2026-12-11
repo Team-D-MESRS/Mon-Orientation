@@ -6,6 +6,15 @@
 
 ## État actuel
 
+### Mise à jour du 11/12/2026 (3) — le backend est déployé, et prouvé comme tel
+
+- **Le service Render tournait déjà** : `/api/health` répondait 200 avec `database: ok` avant toute action. La question n'était donc pas « déployer » mais « savoir ce qui est déployé » — et rien ne le permettait. `uptimeSeconds` repart à zéro aussi bien au réveil d'un service gratuit qu'après un redéploiement (mesuré : 1 638 s à 15:21 UTC, 18 s à 15:40, impossible de trancher).
+- **Fait** (`b62aeca`) : `/api/health` renvoie maintenant `commit` et `branche`, lus sur `RENDER_GIT_COMMIT`/`RENDER_GIT_BRANCH` que Render injecte à l'exécution. Vérifié dans les deux sens sur le build local : avec les variables, `{"commit":"abc1234","branche":"main"}` ; sans, le corps est exactement celui d'avant, sans clé vide. Les cinq suites d'API derrière : 261 assertions, 0 échec. `backend/README.md` §5 (`4cb98d6`) dit désormais quoi regarder.
+- **Déploiement** : `git push origin main` suffit — Render construit à chaque commit. Poussé vers 15:47-15:52 UTC, l'API en ligne a basculé sur `4cb98d6` (HEAD) à 15:53:57, `branche: main`. C'est la première fois que « c'est déployé » se vérifie au lieu de se supposer.
+- **Vérifié en ligne après bascule** : `/api/health` 200 (`database: ok`, `commit: 4cb98d6`), `recherche=genie` → « Baccalauréat série E — Mathématiques » (unaccent actif), `POST /api/auth/identification` avec `DEMO-3E-0001` → 200, `phase3-smoke.mjs` 5/5 OK contre le front Vercel niyi2 + cette API. CORS (prévol) : les deux origines Vercel autorisées, `https://evil.example` sans en-tête `Access-Control-Allow-Origin`.
+- **Faux négatif repéré en vérifiant** : `POST /api/auth/login` renvoie 404 — la route réelle est `/api/auth/identification` (`auth.controller.ts:18`). Le §5 du README, qui liste les vérifications après déploiement, ne la nommait pas ; il la donne maintenant, sinon chaque reprise de session croit l'API cassée.
+- **La veille ne veille pas** : `.github/workflows/veille.yml` (cron `*/10`) est bien `active` et ses 7 exécutions sont toutes `success` — mais 7 seulement depuis le 26/10 (`dcb2bc3`), alors que 46 jours × 144 minutes le voudraient à plusieurs milliers. GitHub espacement énorme les minuteurs des dépôts peu actifs : le service gratuit se refroidit quand même, et le premier visiteur de la soutenance paiera les 30-60 s de réveil.
+- **Suite** : décider de la veille (un ping externe type UptimeRobot, ou un réveil manuel avant la démo), redéployer les deux fronts Vercel pour qu'Aurora et la carte paraissent en ligne, supprimer les deux projets Supabase morts et le front Vercel dupliqué.
 ### Mise à jour du 11/12/2026 (2) — la carte sort de son cadre, et le pilotage carte ↔ liste est testé
 
 - **Constat mesuré** (fiche DTM LTP Électricité, Chrome headless, 1280 px) : le SVG rendait **185,9 × 380 px dans un cadre de 654 px** — 468 px vides, parce que le Bénin est deux fois plus haut que large et que la hauteur était figée. Le tracé du **Littoral faisait 13 × 7 px**, les trois teintes n'avaient aucune légende, et annuler une sélection voulait dire retoucher ce même tracé de 7 px.
