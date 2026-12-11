@@ -525,6 +525,9 @@ Attention au schéma du blueprint : une même variable ne peut pas porter `value
 ```bash
 curl https://<service>.onrender.com/api/health                 # status ok, database ok, commit <7 caractères>
 curl "https://<service>.onrender.com/api/filiere?recherche=genie"   # renvoie « Mathématiques » : unaccent est actif
+curl -X POST https://<service>.onrender.com/api/auth/identification \
+  -H 'Content-Type: application/json' \
+  -d '{"identifiant":"DEMO-3E-0001","motDePasse":"Demo2026!"}'       # 200 + un jeton ; `/api/auth/login` n'existe pas, 404
 ```
 
 Le champ `commit` vient de `RENDER_GIT_COMMIT`, que Render injecte à l'exécution : c'est lui qui prouve que
