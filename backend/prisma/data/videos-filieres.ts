@@ -22,7 +22,7 @@ export const VIDEOS_FILIERES: Record<string, string> = {
   'BAC-G2': 'https://www.youtube.com/watch?v=neweCBc6O40',
   'BAC-F3': 'https://www.youtube.com/watch?v=rVUFMBf0dUQ',
   'BAC-F4': 'https://www.youtube.com/watch?v=sH9Q47cv720',
-  'DTM-LTP-ELEC-ENERGIE': 'https://www.youtube.com/watch?v=fv2-qeVk_EI',
+  'DTM-LTP-ELEC-ENERGIE': '/videos/metiers-electricite-demo.mp4',
   'DTM-LTP-RESEAUX-CYBER': 'https://www.youtube.com/watch?v=_YekdtxIqz0',
   'DTM-LTA-HORTICULTURE': 'https://www.youtube.com/watch?v=AWiFvGDG0zY',
   'DTM-LTP-MECA-AUTO': '/videos/mecanique-automobile-demo.mp4',
