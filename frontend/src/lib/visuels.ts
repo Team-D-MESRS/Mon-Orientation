@@ -30,6 +30,10 @@ const PAR_CODE: Record<string, string> = {
   'DTM-LTP-FROID-CLIM': '/images/card-froid-clim.webp',
   'DTM-LTP-BOIS': '/images/card-bois.webp',
   'DTM-LTP-QUALITE-EAU': '/images/card-qualite-eau.webp',
+  'DTM-LTA-AVICULTURE': '/images/card-aviculture.webp',
+  'DTM-LTA-PISCICULTURE': '/images/card-pisciculture.webp',
+  'DTM-LTA-HORTICULTURE': '/images/card-horticulture.webp',
+  'DTM-LTA-MACHINISME': '/images/card-machinisme-agricole.webp',
 };
 
 const PAR_TYPE: Record<string, string> = {
