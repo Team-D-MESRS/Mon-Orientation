@@ -6,6 +6,12 @@
 
 ## État actuel
 
+### Mise à jour du 16/12/2026 — 4 visuels agricoles intégrés (lot 4)
+
+- **Intégré** depuis `Mon-Orientation-lot-4-visuels-agricoles/` (dossier de travail déposé à la racine du dépôt, hors suivi git) : 4 images (`card-aviculture.webp`, `card-pisciculture.webp`, `card-horticulture.webp`, `card-machinisme-agricole.webp`) copiées dans `frontend/public/images/`, et les 4 entrées correspondantes ajoutées à `PAR_CODE` dans `frontend/src/lib/visuels.ts` : `DTM-LTA-AVICULTURE`, `DTM-LTA-PISCICULTURE`, `DTM-LTA-HORTICULTURE`, `DTM-LTA-MACHINISME`.
+- **Vérifié avant intégration** : les 4 codes existent bien dans `backend/prisma/data/referentiel-filieres.ts` (générés par le helper `dtmAgricole()`), donc pas de code orphelin — même démarche que le lot 3 (`998c98d`). `npx tsc --noEmit` et `npm run build` (24 pages) propres après l'ajout.
+- **Nettoyé et poussé** : le dossier `Mon-Orientation-lot-4-visuels-agricoles/` (vidé de son contenu, déjà copié) a été supprimé, puis `509bebd` (code) poussé sur `main` sur confirmation explicite de l'utilisateur.
+
 ### Mise à jour du 11/12/2026 (4) — le froid est mesuré, et le front le dit
 
 - **Mesuré** (service en ligne, ~24 min sans trafic) : la première requête ne reçoit **aucune réponse** au bout de 24,8 s (curl, statut 000) ; la suivante aboutit en 27,8 s, `uptimeSeconds: 14` à la réponse ; les requêtes d'après, 0,5-0,7 s. Ce n'est donc pas un chargement lent mais une erreur réseau — et c'est exactement ce que voyait le premier visiteur du jour.
